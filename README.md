@@ -10,10 +10,10 @@ Quraşdırma lazım deyil. Linki Chrome və ya Edge-də açın.
 
 - **Simple / Pro:** başlığın yanındakı keçid. **Simple** (hər açılışda standart) yalnız 2D xəritə çəkmək üçün lazım olan alətləri göstərir. **Pro** 3D görünüşü, 3D parametrləri, platforma və fokus alətlərini, "3D Export" və "Host" düymələrini açır. Rejim dəyişəndə xəritənin datası dəyişmir.
 - **Yeni xəritə:** açılış pəncərəsində "Yeni boş xəritə" seçin, ya da sektorları sol paneldəki alətlərlə çəkin.
-- **Yadda saxlamaq:** "Yadda saxla" → "Fayla ixrac". Xəritə `.seatmap.json` faylı kimi kompüterinizə yüklənir.
-- **Açmaq:** "Yadda saxla" → "Fayldan aç" ilə əvvəl saxladığınız `.seatmap.json` faylını seçin.
+- **Yadda saxlamaq:** "Xəritələr" → "Fayla ixrac". Xəritə `.seatmap.json` faylı kimi kompüterinizə yüklənir.
+- **Açmaq:** "Xəritələr" → "Fayldan idxal" ilə əvvəl saxladığınız `.seatmap.json` faylını seçin.
 - **3D (Pro):** yuxarıdakı "3D" düyməsi 3D görünüşü açır və bağlayır. 2D-də etdiyiniz dəyişikliklər orada avtomatik görünür. 3D bağlı olanda heç bir 3D hesablaması aparılmır.
-- **POS ixracı (Pro):** "3D Export" düyməsi `scene.gltf`, `coordinates.gltf` və `seat.fbx` olan ZIP faylı yaradır.
+- **POS ixracı (Pro):** "Paylaş" → "3D Export" `scene.gltf`, `coordinates.gltf` və `seat.fbx` olan ZIP faylı yaradır.
 
 Xəritələr serverə yox, yalnız sizin kompüterinizə saxlanılır. Hər istifadəçi öz fayllarını özü saxlayır.
 
@@ -24,3 +24,14 @@ Xəritələr serverə yox, yalnız sizin kompüterinizə saxlanılır. Hər isti
 ## Yeniləmələri GitHub-a göndərmək (sahibi üçün)
 
 Yerli dəyişikliklərdən sonra `github-yenile.bat` faylını iki dəfə klikləyin. Skript dəyişiklikləri commit edib GitHub-a göndərir, sayt 1-2 dəqiqəyə yenilənir. `maps/` qovluğundakı xəritələr repoya düşmür (`.gitignore`).
+
+## Versiyalar
+
+Hazırkı versiya başlığın yanında və açılış pəncərəsində görünür. Nömrə yalnız `index.html`-in əvvəlindəki `APP_VERSION`-da dəyişir.
+
+- Kiçik yeniləmə (düzəliş, düymə, görünüş): 1.1, 1.2, 1.3 …
+- Böyük yeniləmə (yeni sistem və ya rejim): 2, 3, 4 …
+
+Hər yeniləmədə nömrəni artırın və aşağıya bir sətir əlavə edin.
+
+- **V1** (22.12.2026): Simple / Pro rejimi, 3D yalnız açılanda yüklənir, yeni düymə düzülüşü, versiya nömrəsi.

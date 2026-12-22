@@ -4,6 +4,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta charset="UTF-8">
 <title>javad constructor</title>
+<!-- VERSİYA: yalnız burada dəyişir. Kiçik yeniləmə: 1 → 1.1 → 1.2; böyük yeniləmə: 2, 3. Siyahı: README.md → "Versiyalar" -->
+<script>window.APP_VERSION = '1';</script>
 <style>
   :root{
     --bg:#1e1f22;
@@ -1293,8 +1295,11 @@
   .btn-grid > button.hidden{ display:none; }
   /* düzülüş: yuxarı panel = fayl | görünüş | paylaş */
   #toolbar h1{ flex:0 1 auto; max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  #toolbar .tb-brand{ flex:0 0 auto; }
-  #toolbar .tb-sp{ flex:1 1 0; }
+  #toolbar .tb-brand{ flex:0 0 auto; gap:7px; }
+  #toolbar .ui-mode button{ width:47px; }
+  #toolbar .tb-caret{ margin-left:0; }
+  .app-ver{ flex:none; padding:1px 5px; border-radius:6px; border:1px solid var(--panel-border); background:var(--card); color:var(--muted); font-size:10.5px; font-weight:700; line-height:1.4; vertical-align:middle; white-space:nowrap; }
+  #toolbar .tb-sp{ flex:1 1 0; margin:0 -3px; }
   body.ui-simple #toolbar .tb-dd-wrap:has(> #tb-dd-share){ display:none; }
   #toolbar{ gap:6px; }
   #btn-quick-save{ position:relative; }
@@ -1509,6 +1514,8 @@
     <div id="toolbar">
       <div class="tb-brand">
         <h1>javad constructor</h1>
+        <span id="app-ver" class="app-ver"></span>
+        <script>(function(){ var v = document.getElementById('app-ver'); v.textContent = 'V' + APP_VERSION; v.title = 'Konstruktorun versiyası: V' + APP_VERSION; })();</script>
         <div id="ui-mode" class="ui-mode" role="radiogroup" aria-label="İnterfeys rejimi">
           <button type="button" id="ui-mode-simple" class="on" role="radio" aria-checked="true" title="Simple — yalnız 2D xəritə çəkmək üçün lazım olanlar (sektor, sıra, masa, forma, GA, export). Hər açılışda bu rejimlə başlayır.">Simple</button>
           <button type="button" id="ui-mode-pro" role="radio" aria-checked="false" title="Pro — bütün alətlər: 3D görünüş, 3D parametrlər, platforma, fokus nöqtəsi, asset-lər, 3D export və Host">Pro</button>
@@ -16205,7 +16212,7 @@
     if (q.get('preview') || q.get('view3d')) return;                                   // paylaşılan preview / 3D linklərində soruşulmur
     const ov = document.createElement('div');
     ov.id = 'startup-modal';
-    ov.innerHTML = '<div class="su-card"><h2>javad constructor</h2><div class="su-sub">Necə davam etmək istəyirsiniz?</div>' +
+    ov.innerHTML = '<div class="su-card"><h2>javad constructor <span class="app-ver">V' + APP_VERSION + '</span></h2><div class="su-sub">Necə davam etmək istəyirsiniz?</div>' +
       '<div class="su-row"><button type="button" class="su-big primary" id="su-new">＋ Yeni boş xəritə<small>Boş kətanla başla</small></button>' +
       '<button type="button" class="su-big" id="su-file">⬆ Fayldan aç<small>.seatmap.json faylı seç</small></button>' +
       '<button type="button" class="su-big" id="su-svg">🧩 SVG-dən 1:1 idxal<small>.svg faylı seç: sektor, masa, GA, səhnə eyni yerdə qurulur</small></button></div>' +
