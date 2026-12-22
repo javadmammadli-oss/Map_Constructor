@@ -34,4 +34,5 @@ Hazırkı versiya başlığın yanında və açılış pəncərəsində görün�
 
 Hər yeniləmədə nömrəni artırın və aşağıya bir sətir əlavə edin.
 
+- **V1.1** (22.12.2026): ad "iticket constructor" oldu.
 - **V1** (22.12.2026): Simple / Pro rejimi, 3D yalnız açılanda yüklənir, yeni düymə düzülüşü, versiya nömrəsi.
