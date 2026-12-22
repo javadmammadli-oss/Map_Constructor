@@ -1323,8 +1323,11 @@
   body.v3-only #view3d-bar .tb-menu > button{ width:46px !important; height:46px !important; padding:0 !important; }
   #view2d-bar, #view3d-bar{ flex-wrap:wrap; max-width:calc(100% - 20px); }
 </style>
+<!-- Classic / Modern görünüş qatı (ui/). Modern stilləri yalnız body[data-ui-variant="modern"] altında işləyir. -->
+<link rel="stylesheet" href="ui/ui-theme.css">
+<link rel="stylesheet" href="ui/ui-modern.css">
 </head>
-<body class="ui-simple">
+<body class="ui-simple" data-ui-variant="classic">
 <div id="app">
 
   <div id="left-toolbar">
@@ -17870,6 +17873,17 @@
   initFloors();
   markMapClean();
   startSelectMode(); // selection tool (click + drag-select box) is on by default
+
+  // Görünüş qatı (ui/ui-bridge.js) üçün oxuma nöqtələri. Buradan xəritə, seçim və tarixçə dəyişdirilmir;
+  // applyView yalnız mövcud baxışı (zoom dəyişmədən) yenidən tətbiq edir.
+  window.__jcCore = {
+    viewport: els.viewport,
+    view: view,
+    applyView: function(){ applyTransform(); },
+    historyTop: function(){ return history[historyIndex]; },
+    activeFloor: function(){ return activeFloorId; },
+    floorSvgs: function(){ return floors.map(function(f){ return f.id === activeFloorId ? currentSvg : f.svg; }); }
+  };
 })();
 </script>
 <script id="ui-redesign">
@@ -18005,5 +18019,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
+<script src="ui/ui-modern.js"></script>
+<script src="ui/ui-bridge.js"></script>
 </body>
 </html>

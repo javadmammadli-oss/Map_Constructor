@@ -1,0 +1,647 @@
+/* =====================================================================
+   ui/ui-modern.css — Modern görünüş (Phase 1)
+   Bütün qaydalar body[data-ui-variant="modern"] altındadır: Classic-ə təsir etmir.
+   Düzülüş: üst panel | sol alətlər · xəritə · xüsusiyyətlər | status sətri (CSS Grid).
+   #viewport-wrap "display:contents" olur ki, #toolbar və #split DOM-da yerindən
+   tərpənmədən grid-in hissəsinə çevrilsin.
+   ===================================================================== */
+
+/* ---------- ümumi ---------- */
+body[data-ui-variant="modern"]{
+  font-family:var(--jc-font);
+  font-size:13px;
+  letter-spacing:0;
+  background:var(--jc-bg);
+  color:var(--jc-text);
+}
+body[data-ui-variant="modern"] .jc-ic{ width:17px; height:17px; flex:none; display:block; }
+body[data-ui-variant="modern"] :focus-visible{ outline:2px solid var(--jc-accent); outline-offset:1px; }
+body[data-ui-variant="modern"] button:hover:not(:disabled){ background:var(--jc-hover); }
+body[data-ui-variant="modern"] button:disabled{ opacity:.45; cursor:default; }
+
+/* ---------- əsas düzülüş ---------- */
+body[data-ui-variant="modern"] #app{
+  display:grid;
+  grid-template-columns:60px minmax(0, 1fr) 300px;
+  grid-template-rows:auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "top    top    top"
+    "left   main   side"
+    "status status status";
+  gap:0;
+  padding:0;
+  background:var(--jc-bg);
+}
+body[data-ui-variant="modern"] #viewport-wrap{ display:contents; }
+
+/* ---------- üst panel ---------- */
+body[data-ui-variant="modern"] #toolbar{
+  grid-area:top;
+  position:relative;
+  z-index:30;
+  min-height:60px;
+  padding:10px 14px;
+  gap:8px;
+  flex-wrap:nowrap;
+  align-items:center;
+  background:var(--jc-panel);
+  border:0;
+  border-bottom:1px solid var(--jc-border);
+  border-radius:0;
+}
+body[data-ui-variant="modern"] #toolbar > .tb-brand{ display:contents; }
+body[data-ui-variant="modern"] #toolbar > .tb-sp,
+body[data-ui-variant="modern"] #toolbar #btn-3d,
+body[data-ui-variant="modern"] #toolbar .tb-dd-wrap:has(> #tb-dd-save),
+body[data-ui-variant="modern"] #toolbar .tb-dd-wrap:has(> #tb-dd-view),
+body[data-ui-variant="modern"] #toolbar .tb-dd-wrap:has(> #tb-dd-share){ display:none !important; }
+
+/* sıra: sol (loqo, ad, layihə, saxla, tarixçə) | mərkəz (keçidlər) | sağ (mövzu, digər, alıcı, ixrac) */
+body[data-ui-variant="modern"] :where(#toolbar > *, #toolbar > .tb-brand > *){ order:30; }
+body[data-ui-variant="modern"] #jc-logo{ order:0; }
+body[data-ui-variant="modern"] #toolbar h1{ order:1; }
+body[data-ui-variant="modern"] #app-ver{ order:2; }
+body[data-ui-variant="modern"] #btn-quick-save{ order:4; }
+body[data-ui-variant="modern"] #toolbar > .tb-fly{ order:5; }
+body[data-ui-variant="modern"] #btn-import{ order:6; }
+body[data-ui-variant="modern"] #jc-hist{ order:7; }
+body[data-ui-variant="modern"] #ui-variant{ order:10; margin-left:auto; }
+body[data-ui-variant="modern"] #ui-mode{ order:11; }
+body[data-ui-variant="modern"] #jc-theme{ order:20; margin-left:auto; }
+body[data-ui-variant="modern"] #jc-props-btn{ order:21; }
+body[data-ui-variant="modern"] #toolbar #jc-more{ order:22; margin-left:0; }      /* Classic: #toolbar .tb-dd-wrap.right{margin-left:auto} */
+body[data-ui-variant="modern"] #toolbar #btn-preview{ order:23; }
+body[data-ui-variant="modern"] #toolbar #jc-export{ order:24; margin-left:0; }
+
+/* loqo və xəritənin adı */
+body[data-ui-variant="modern"] #jc-logo{
+  width:34px; height:34px; flex:none; border-radius:10px;
+  display:grid; place-items:center;
+  background:linear-gradient(145deg, #488AFF, #1B4DD7);
+  color:#fff;
+}
+body[data-ui-variant="modern"] #jc-logo svg{ width:22px; height:22px; }
+body[data-ui-variant="modern"] #toolbar h1{
+  flex:0 1 auto; min-width:60px; max-width:300px;
+  font-size:15px; font-weight:700; line-height:1.25; color:var(--jc-text);
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+body[data-ui-variant="modern"] .app-ver{
+  border-color:var(--jc-border); background:var(--jc-soft); color:var(--jc-muted);
+  border-radius:6px; font-size:10.5px; padding:1px 6px;
+}
+
+/* düymələr */
+body[data-ui-variant="modern"] #toolbar .lt-btn,
+body[data-ui-variant="modern"] #toolbar .tb-dd{
+  height:36px; width:auto; min-width:36px;
+  padding:0 12px !important;
+  gap:7px;
+  border-radius:var(--jc-r);
+  border:1px solid var(--jc-border);
+  background:var(--jc-panel);
+  color:var(--jc-text);
+  font-size:13px !important;
+  font-weight:600 !important;
+  box-shadow:none;
+  transition:background-color var(--jc-t), border-color var(--jc-t), color var(--jc-t);
+}
+body[data-ui-variant="modern"] #toolbar .lt-btn:hover:not(:disabled),
+body[data-ui-variant="modern"] #toolbar .tb-dd:hover{ background:var(--jc-hover); }
+body[data-ui-variant="modern"] #toolbar .lt-btn.active{ background:var(--jc-tint); border-color:var(--jc-tint-line); color:var(--jc-accent); }
+body[data-ui-variant="modern"] #toolbar .tb-dd-wrap.open > .tb-dd{ background:var(--jc-tint); border-color:var(--jc-tint-line); color:var(--jc-accent); }
+body[data-ui-variant="modern"] #toolbar .tb-caret{ font-size:10px; opacity:.6; margin-left:-1px; }
+body[data-ui-variant="modern"] #toolbar .lt-btn svg{ width:17px; height:17px; }
+body[data-ui-variant="modern"] #qs-dot{ top:3px; right:5px; }
+
+/* "Alıcı kimi bax" — ikinci dərəcəli düymə; "İxrac" — əsas düymə */
+body[data-ui-variant="modern"] #toolbar #btn-preview{
+  background:var(--jc-panel) !important; border-color:var(--jc-border) !important; color:var(--jc-text) !important;
+}
+body[data-ui-variant="modern"] #toolbar #btn-preview:hover{ background:var(--jc-hover) !important; }
+body[data-ui-variant="modern"] #toolbar .tb-dd.jc-primary,
+body[data-ui-variant="modern"] #toolbar .tb-dd-wrap.open > .tb-dd.jc-primary{ background:var(--jc-fill); border-color:var(--jc-fill); color:#fff; }
+body[data-ui-variant="modern"] #toolbar .tb-dd.jc-primary:hover{ background:var(--jc-fill-h); }
+body[data-ui-variant="modern"] #toolbar .tb-dd.jc-primary .tb-caret{ opacity:.85; }
+
+/* yalnız ikonlu düymələr */
+body[data-ui-variant="modern"] #toolbar .jc-icon-btn{ width:36px; padding:0 !important; justify-content:center; }
+body[data-ui-variant="modern"] #jc-props-btn{ display:none; }
+
+/* tarixçə */
+body[data-ui-variant="modern"] #jc-hist{
+  display:flex; align-items:center; gap:2px;
+  margin-left:4px; padding-left:8px;
+  border-left:1px solid var(--jc-border);
+}
+body[data-ui-variant="modern"] #jc-hist .lt-btn{
+  width:34px; height:34px; padding:0 !important;
+  border-color:transparent; background:transparent; color:var(--jc-muted);
+}
+body[data-ui-variant="modern"] #jc-hist .lt-btn:hover:not(:disabled){ background:var(--jc-hover); color:var(--jc-text); }
+body[data-ui-variant="modern"] #jc-hist .lt-btn svg{ width:18px; height:18px; }
+
+/* Classic / Modern və Simple / Pro — seqmentli keçidlər */
+body[data-ui-variant="modern"] #toolbar .ui-mode{
+  padding:3px; border-radius:10px;
+  background:var(--jc-soft); border:1px solid var(--jc-border);
+}
+body[data-ui-variant="modern"] #toolbar .ui-mode::before{
+  top:3px; bottom:3px; left:3px; width:calc(50% - 3px);
+  border-radius:7px; background:var(--jc-seg-on);
+  box-shadow:0 1px 4px var(--jc-shade);
+}
+body[data-ui-variant="modern"] #toolbar .ui-mode button{
+  height:28px; border-radius:7px;
+  font-size:12.5px; font-weight:600; letter-spacing:0;
+  color:var(--jc-muted);
+}
+body[data-ui-variant="modern"] #toolbar .ui-mode button.on{ color:var(--jc-accent); }
+body[data-ui-variant="modern"] #toolbar .ui-mode button:hover{ background:transparent; color:var(--jc-text); }
+body[data-ui-variant="modern"] #toolbar #ui-mode button{ width:56px; }
+body[data-ui-variant="modern"] #toolbar #ui-variant button{ width:70px; }
+
+/* ---------- açılan menyular ---------- */
+body[data-ui-variant="modern"] .tb-menu{
+  background:var(--jc-panel);
+  border:1px solid var(--jc-border);
+  border-radius:var(--jc-r-panel);
+  box-shadow:var(--jc-pop-shadow);
+  padding:6px;
+  gap:2px;
+  min-width:250px;
+}
+body[data-ui-variant="modern"] .tb-menu .tb-h{ font-size:11px; letter-spacing:.06em; color:var(--jc-muted); padding:8px 8px 4px; }
+body[data-ui-variant="modern"] #toolbar .tb-menu .lt-btn,
+body[data-ui-variant="modern"] #toolbar .tb-menu > button{
+  height:34px !important;
+  border:1px solid transparent;
+  background:transparent;
+  color:var(--jc-text);
+  font-size:13px !important;
+  font-weight:500 !important;
+  border-radius:7px;
+  gap:9px;
+  justify-content:flex-start;
+}
+body[data-ui-variant="modern"] #toolbar .tb-menu .lt-btn:hover:not(:disabled){ background:var(--jc-hover); }
+body[data-ui-variant="modern"] #toolbar .tb-menu .lt-btn.active{ background:var(--jc-tint); border-color:transparent; color:var(--jc-accent); }
+body[data-ui-variant="modern"] #toolbar .tb-menu .jc-ic{ color:var(--jc-muted); }
+body[data-ui-variant="modern"] #toolbar .tb-menu .lt-btn.active .jc-ic{ color:var(--jc-accent); }
+/* Digər: içində mövcud Yuvalar və Görünüş menyuları */
+body[data-ui-variant="modern"] #jc-more-menu{ min-width:280px; max-height:calc(100vh - 90px); overflow:auto; }
+body[data-ui-variant="modern"] #jc-more-menu > .tb-menu{
+  display:flex !important; position:static;
+  min-width:0; padding:0; border:0; border-radius:0; box-shadow:none; background:transparent;
+}
+body[data-ui-variant="modern"] #jc-more-menu > .tb-menu + .tb-menu,
+body[data-ui-variant="modern"] #jc-more-menu > .jc-menu-sec{ border-top:1px solid var(--jc-border); margin-top:4px; padding-top:4px; }
+body[data-ui-variant="modern"] .jc-menu-sec{ display:flex; flex-direction:column; gap:2px; }
+body[data-ui-variant="modern"] #toolbar .tb-menu #selslots .selslot,
+body[data-ui-variant="modern"] #toolbar .tb-menu #camchips button{
+  border-radius:7px; border:1px solid var(--jc-border); background:var(--jc-soft); color:var(--jc-text);
+}
+
+/* layihə (Xəritələr) paneli və digər açılan panellər */
+body[data-ui-variant="modern"] #maps-flyout,
+body[data-ui-variant="modern"] #floors-flyout,
+body[data-ui-variant="modern"] #ref-flyout,
+body[data-ui-variant="modern"] #lib-flyout{
+  background:var(--jc-panel); border:1px solid var(--jc-border);
+  border-radius:var(--jc-r-panel); box-shadow:var(--jc-pop-shadow); color:var(--jc-text);
+}
+body[data-ui-variant="modern"] #maps-flyout input[type="text"]{
+  min-height:36px; border-radius:var(--jc-r); border:1px solid var(--jc-border);
+  background:var(--jc-input); color:var(--jc-text);
+}
+body[data-ui-variant="modern"] #maps-flyout .maps-actions button,
+body[data-ui-variant="modern"] #maps-dir-bar button{
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  min-height:36px; border-radius:var(--jc-r); border:1px solid var(--jc-border);
+  background:var(--jc-panel); color:var(--jc-text); font-weight:600;
+}
+body[data-ui-variant="modern"] #maps-flyout #btn-map-save{ background:var(--jc-fill); border-color:var(--jc-fill); color:#fff; }
+body[data-ui-variant="modern"] #maps-flyout #btn-map-save:hover{ background:var(--jc-fill-h); }
+
+/* ---------- sol alət paneli ---------- */
+body[data-ui-variant="modern"] #left-toolbar{
+  grid-area:left;
+  width:auto;
+  padding:10px 0;
+  gap:4px;
+  background:var(--jc-panel);
+  border:0;
+  border-right:1px solid var(--jc-border);
+  border-radius:0;
+}
+body[data-ui-variant="modern"] #left-toolbar .lt-btn{
+  width:40px; height:40px;
+  border-radius:var(--jc-r);
+  border:1px solid transparent;
+  background:transparent;
+  color:var(--jc-muted);
+  transition:background-color var(--jc-t), color var(--jc-t), border-color var(--jc-t);
+}
+body[data-ui-variant="modern"] #left-toolbar .lt-btn:hover:not(:disabled){ background:var(--jc-soft); color:var(--jc-text); }
+body[data-ui-variant="modern"] #left-toolbar .lt-btn.active,
+body[data-ui-variant="modern"] #left-toolbar .lt-grp.active{
+  background:var(--jc-tint); border-color:var(--jc-tint-line); color:var(--jc-accent); box-shadow:none;
+}
+body[data-ui-variant="modern"] #left-toolbar > .lt-divider{ width:28px; margin:5px 0; background:var(--jc-border); }
+body[data-ui-variant="modern"] #left-toolbar > .lt-divider:first-child{ display:none; }
+
+/* alət alt menyusu (sağ klik / basıb saxla) */
+body[data-ui-variant="modern"] #lt-pop{ background:var(--jc-panel); border-color:var(--jc-border); box-shadow:var(--jc-pop-shadow); }
+body[data-ui-variant="modern"] #lt-pop .lt-pop-h{ color:var(--jc-muted); }
+body[data-ui-variant="modern"] #lt-pop .lt-pop-i{ color:var(--jc-text); }
+body[data-ui-variant="modern"] #lt-pop .lt-pop-i:hover{ background:var(--jc-hover); }
+body[data-ui-variant="modern"] #lt-pop .lt-pop-i.on{ background:var(--jc-tint); border-color:var(--jc-tint-line); color:var(--jc-accent); }
+body[data-ui-variant="modern"] #lt-pop .lt-pop-i small{ color:var(--jc-muted); }
+
+/* kontekst menyusu */
+body[data-ui-variant="modern"] #ctx-menu{ background:var(--jc-panel); border-color:var(--jc-border); box-shadow:var(--jc-pop-shadow); }
+body[data-ui-variant="modern"] #ctx-menu .ci{ color:var(--jc-text); }
+body[data-ui-variant="modern"] #ctx-menu .ci:hover{ background:var(--jc-fill); color:#fff; }
+body[data-ui-variant="modern"] #ctx-menu .ci.disabled:hover{ background:transparent; color:var(--jc-text); }
+body[data-ui-variant="modern"] #ctx-menu .ci small,
+body[data-ui-variant="modern"] #ctx-menu .hd{ color:var(--jc-muted); }
+body[data-ui-variant="modern"] #ctx-menu .sep{ background:var(--jc-border); }
+
+/* ---------- xəritə sahəsi ---------- */
+body[data-ui-variant="modern"] #split{
+  grid-area:main;
+  min-width:0; min-height:0;
+  border:0; border-radius:0;
+  background:var(--jc-bg);
+}
+/* nöqtəli tor: yalnız redaktorun fonudur (CSS), SVG / POS ixracına düşmür */
+body[data-ui-variant="modern"] #viewport{
+  background:radial-gradient(var(--jc-grid) 1px, transparent 1.4px) 0 0 / 18px 18px, var(--jc-bg);
+}
+body[data-ui-variant="modern"][data-ui-grid="off"] #viewport{ background:var(--jc-bg); }
+body[data-ui-variant="modern"] #view3d{ border-left:1px solid var(--jc-border); }
+
+/* xəritə üstü idarəetmələr */
+body[data-ui-variant="modern"] #view2d-bar,
+body[data-ui-variant="modern"] #view3d-bar{ top:12px; left:12px; gap:6px; }
+body[data-ui-variant="modern"] #view2d-bar > button,
+body[data-ui-variant="modern"] #view3d-bar > button,
+body[data-ui-variant="modern"] #view3d-bar .tb-dd{
+  display:inline-flex; align-items:center; gap:6px;
+  height:34px; width:auto; margin:0; padding:0 11px;
+  border-radius:var(--jc-r);
+  border:1px solid var(--jc-border);
+  background:var(--jc-panel);
+  color:var(--jc-text);
+  box-shadow:0 2px 5px var(--jc-shade);
+  font-size:12.5px; font-weight:600;
+}
+body[data-ui-variant="modern"] #view2d-bar > button:hover,
+body[data-ui-variant="modern"] #view3d-bar > button:hover,
+body[data-ui-variant="modern"] #view3d-bar .tb-dd:hover{ background:var(--jc-hover); }
+body[data-ui-variant="modern"] #view2d-bar > button.active,
+body[data-ui-variant="modern"] #view3d-bar > button.active{ background:var(--jc-tint); border-color:var(--jc-tint-line); color:var(--jc-accent); }
+body[data-ui-variant="modern"] #view2d-bar .jc-ic,
+body[data-ui-variant="modern"] #view3d-bar .jc-ic{ width:16px; height:16px; }
+body[data-ui-variant="modern"] #view3d-bar .tb-menu{ min-width:200px; }
+body[data-ui-variant="modern"] #view3d-bar .tb-menu > button{
+  display:flex; align-items:center; gap:8px; justify-content:flex-start;
+  height:34px; margin:0; border:1px solid transparent; border-radius:7px;
+  background:transparent; color:var(--jc-text); box-shadow:none;
+}
+body[data-ui-variant="modern"] #view3d-bar .tb-menu > button:hover{ background:var(--jc-hover); }
+/* zoom altda sağdadır — eyni funksiyalı "Sığdır" yuxarıda təkrarlanmır */
+body[data-ui-variant="modern"] #btn-2d-fit{ display:none !important; }
+
+/* 2D / 3D */
+body[data-ui-variant="modern"] #jc-dim{
+  display:inline-flex; gap:2px; padding:3px;
+  border-radius:10px; background:var(--jc-panel);
+  border:1px solid var(--jc-border); box-shadow:0 2px 5px var(--jc-shade);
+}
+body[data-ui-variant="modern"] #jc-dim > button{
+  display:inline-flex; align-items:center; gap:6px;
+  width:auto; height:28px; margin:0; padding:0 10px;
+  border:0; border-radius:7px; background:transparent; box-shadow:none;
+  color:var(--jc-muted); font-size:12.5px; font-weight:600;
+}
+body[data-ui-variant="modern"] #jc-dim > button:hover{ background:transparent; color:var(--jc-text); }
+body[data-ui-variant="modern"] #jc-dim > button[aria-pressed="true"]{ background:var(--jc-tint); color:var(--jc-accent); }
+
+/* zoom */
+body[data-ui-variant="modern"] #jc-zoom{ position:absolute; right:12px; bottom:12px; z-index:6; }
+body[data-ui-variant="modern"] #zoom-controls{
+  display:flex; align-items:center; gap:2px; padding:3px;
+  background:var(--jc-panel); border:1px solid var(--jc-border);
+  border-radius:10px; box-shadow:0 2px 5px var(--jc-shade);
+}
+body[data-ui-variant="modern"] #zoom-controls button{
+  display:grid; place-items:center;
+  width:30px; height:30px; margin:0; padding:0;
+  border:0; border-radius:7px; background:transparent;
+  color:var(--jc-text); font-size:17px; font-weight:500;
+}
+body[data-ui-variant="modern"] #zoom-controls button:hover{ background:var(--jc-hover); }
+body[data-ui-variant="modern"] #zoom-controls .jc-ic{ width:16px; height:16px; }
+body[data-ui-variant="modern"] #zoom-level{
+  min-width:48px; color:var(--jc-text);
+  font-size:12px; font-weight:600; font-variant-numeric:tabular-nums;
+}
+
+/* ---------- sağ panel: xüsusiyyətlər ---------- */
+body[data-ui-variant="modern"] #sidebar{
+  grid-area:side;
+  width:auto; max-width:none; min-width:0;
+  padding:16px 16px 24px;
+  border:0;
+  border-left:1px solid var(--jc-border);
+  border-radius:0;
+  background:var(--jc-panel);
+  scrollbar-color:var(--jc-border) transparent;
+}
+body[data-ui-variant="modern"] #sidebar h2{
+  font-size:16px; font-weight:700; color:var(--jc-text);
+  margin:0 0 14px; padding-bottom:12px;
+  border-bottom:1px solid var(--jc-border);
+}
+body[data-ui-variant="modern"] #sidebar .field{ margin-bottom:12px; }
+body[data-ui-variant="modern"] #sidebar .field label{ font-size:12px; font-weight:500; color:var(--jc-muted); margin-bottom:6px; }
+body[data-ui-variant="modern"] #sidebar input[type="text"],
+body[data-ui-variant="modern"] #sidebar input[type="number"],
+body[data-ui-variant="modern"] #sidebar select,
+body[data-ui-variant="modern"] #sidebar textarea{
+  min-height:36px;
+  padding:7px 10px;
+  border-radius:var(--jc-r);
+  border:1px solid var(--jc-border);
+  background:var(--jc-input);
+  color:var(--jc-text);
+  font-size:13px;
+}
+body[data-ui-variant="modern"] #sidebar input:focus,
+body[data-ui-variant="modern"] #sidebar select:focus,
+body[data-ui-variant="modern"] #sidebar textarea:focus{
+  outline:none; border-color:var(--jc-accent); box-shadow:0 0 0 3px var(--jc-focus);
+}
+body[data-ui-variant="modern"] #sidebar input[type="color"]{ border-radius:var(--jc-r); border-color:var(--jc-border); background:var(--jc-input); }
+body[data-ui-variant="modern"] #sidebar button{ border-radius:var(--jc-r); border:1px solid var(--jc-border); }
+body[data-ui-variant="modern"] #sidebar #btn-generate,
+body[data-ui-variant="modern"] #sidebar #btnImportApply{ border-color:transparent; }
+
+/* yığılan bölmələr */
+body[data-ui-variant="modern"] .acc-sec,
+body[data-ui-variant="modern"] #sidebar .field.acc{
+  border:1px solid var(--jc-border);
+  border-radius:var(--jc-r-panel);
+  background:var(--jc-panel);
+  margin:0 0 10px;
+}
+body[data-ui-variant="modern"] .acc-h,
+body[data-ui-variant="modern"] #sidebar .field.acc > label:first-child{
+  padding:11px 12px;
+  font-size:13px; font-weight:600; letter-spacing:0;
+  color:var(--jc-text);
+  transition:background-color var(--jc-t);
+}
+body[data-ui-variant="modern"] .acc-h:hover,
+body[data-ui-variant="modern"] #sidebar .field.acc > label:first-child:hover{ background:var(--jc-soft); }
+body[data-ui-variant="modern"] .acc-h::after,
+body[data-ui-variant="modern"] #sidebar .field.acc > label:first-child::after{ color:var(--jc-muted); }
+body[data-ui-variant="modern"] .acc-b{ padding:4px 12px 12px; }
+body[data-ui-variant="modern"] .floors-eyebrow{ color:var(--jc-accent); }
+
+/* sürüşdürmələr */
+body[data-ui-variant="modern"] .slider-row input[type="range"]{ height:4px; background:var(--jc-border); }
+body[data-ui-variant="modern"] .slider-row input[type="range"]::-webkit-slider-thumb{ background:var(--jc-fill); border:2px solid var(--jc-panel); box-shadow:0 0 0 1px var(--jc-fill); }
+body[data-ui-variant="modern"] .slider-row input[type="range"]::-moz-range-thumb{ background:var(--jc-fill); border:2px solid var(--jc-panel); box-shadow:0 0 0 1px var(--jc-fill); }
+body[data-ui-variant="modern"] #sidebar .slider-row input.slider-value{ width:58px; flex:none; text-align:center; padding:7px 4px; }
+
+/* seçim başlığı, kateqoriya, statistika */
+body[data-ui-variant="modern"] .sel-hero{ background:var(--jc-soft); border:1px solid var(--jc-border); border-radius:var(--jc-r-panel); }
+body[data-ui-variant="modern"] .sel-hero-label{ color:var(--jc-muted); }
+body[data-ui-variant="modern"] .category-box{ background:var(--jc-input); border-color:var(--jc-border); border-radius:var(--jc-r); min-height:38px; }
+body[data-ui-variant="modern"] #stats{ background:var(--jc-soft); border:1px solid var(--jc-border); border-radius:var(--jc-r-panel); color:var(--jc-muted); padding:12px; }
+body[data-ui-variant="modern"] #stats b{ color:var(--jc-text); }
+body[data-ui-variant="modern"] .divider{ background:var(--jc-border); }
+/* "Yenidən qur" kartı: xəbərdarlıq tonu qalır, açıq mövzuda oxunaqlı başlıq */
+body[data-ui-variant="modern"] .rebuild-section{ border-radius:var(--jc-r-panel); }
+body[data-ui-variant="modern"]:not([data-ui-theme="dark"]) .rebuild-eyebrow{ color:#8A5A00 !important; }
+/* ixrac düymələri üst paneldəki "İxrac" menyusundadır */
+body[data-ui-variant="modern"] #sidebar #btn-export,
+body[data-ui-variant="modern"] #sidebar #btn-export-3d-zip{ display:none !important; }
+
+/* rəqəm sahələri: [−][n][+] */
+body[data-ui-variant="modern"] #sidebar .field.jc-has-step{
+  display:grid;
+  grid-template-columns:34px minmax(0, 1fr) 34px;
+  align-items:stretch;
+}
+body[data-ui-variant="modern"] #sidebar .field.jc-has-step > *{ grid-column:1 / -1; }
+body[data-ui-variant="modern"] #sidebar .field.jc-has-step > .jc-step-btn[data-d="-1"]{ grid-column:1; }
+body[data-ui-variant="modern"] #sidebar .field.jc-has-step > input.jc-stepped{ grid-column:2; }
+body[data-ui-variant="modern"] #sidebar .field.jc-has-step > .jc-step-btn[data-d="1"]{ grid-column:3; }
+body[data-ui-variant="modern"] #sidebar .field.jc-has-step > input.jc-stepped{
+  width:100%; min-width:0;
+  padding:7px 2px;
+  text-align:center;
+  font-variant-numeric:tabular-nums;
+  border-radius:0;
+  border-left:0; border-right:0;
+  -moz-appearance:textfield; appearance:textfield;
+}
+body[data-ui-variant="modern"] #sidebar input.jc-stepped::-webkit-inner-spin-button,
+body[data-ui-variant="modern"] #sidebar input.jc-stepped::-webkit-outer-spin-button{ -webkit-appearance:none; margin:0; }
+body[data-ui-variant="modern"] #sidebar .jc-step-btn{
+  width:auto; min-height:36px; margin:0; padding:0;
+  display:grid; place-items:center;
+  border:1px solid var(--jc-border);
+  background:var(--jc-soft);
+  color:var(--jc-text);
+  font-size:16px; font-weight:500; line-height:1;
+}
+body[data-ui-variant="modern"] #sidebar .jc-step-btn[data-d="-1"]{ border-radius:var(--jc-r) 0 0 var(--jc-r); }
+body[data-ui-variant="modern"] #sidebar .jc-step-btn[data-d="1"]{ border-radius:0 var(--jc-r) var(--jc-r) 0; }
+body[data-ui-variant="modern"] #sidebar .jc-step-btn:hover{ background:var(--jc-hover); }
+body[data-ui-variant="modern"] #sidebar .jc-step-btn:active{ background:var(--jc-tint); color:var(--jc-accent); }
+
+/* dar ekranda paneli bağlayan düymə */
+body[data-ui-variant="modern"] #jc-props-close{ display:none; }
+
+/* ---------- status sətri ---------- */
+body[data-ui-variant="modern"] #jc-status{
+  grid-area:status;
+  display:flex; align-items:center; gap:16px;
+  min-height:38px; padding:0 14px;
+  background:var(--jc-panel);
+  border-top:1px solid var(--jc-border);
+  color:var(--jc-muted);
+  font-size:12px;
+  white-space:nowrap;
+  overflow:hidden;
+}
+body[data-ui-variant="modern"] .jc-st-cats{ display:flex; align-items:center; gap:12px; flex:0 1 auto; min-width:0; overflow:hidden; }
+body[data-ui-variant="modern"] .jc-cat{ display:inline-flex; align-items:center; gap:6px; font-variant-numeric:tabular-nums; }
+body[data-ui-variant="modern"] .jc-dot{ display:inline-block; width:9px; height:9px; border-radius:50%; box-shadow:inset 0 0 0 1px rgba(0,0,0,.14); }
+body[data-ui-variant="modern"] .jc-st-mid{ flex:1 1 auto; min-width:0; display:flex; align-items:center; justify-content:center; gap:6px; overflow:hidden; }
+body[data-ui-variant="modern"] .jc-st-tool{ color:var(--jc-text); font-weight:600; flex:none; }
+body[data-ui-variant="modern"] .jc-st-hint,
+body[data-ui-variant="modern"] .jc-st-sel{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
+body[data-ui-variant="modern"] .jc-st-hint:empty{ display:none; }
+body[data-ui-variant="modern"] .jc-st-sep{ opacity:.6; }
+body[data-ui-variant="modern"] .jc-st-right{ display:flex; align-items:center; gap:14px; flex:none; font-variant-numeric:tabular-nums; }
+body[data-ui-variant="modern"] .jc-st-seats{ color:var(--jc-text); font-weight:600; }
+
+/* ---------- seçim konteksti və köhnə inline rənglər ---------- */
+body[data-ui-variant="modern"] #params-context-note{
+  background:var(--jc-tint); border-color:var(--jc-tint-line); color:var(--jc-text);
+  border-radius:var(--jc-r); font-size:12px; line-height:1.45;
+}
+body[data-ui-variant="modern"] #view2d-bar button.on,
+body[data-ui-variant="modern"] #view3d-bar button.on{ background:var(--jc-tint); border-color:var(--jc-tint-line); color:var(--jc-accent); }
+/* Açıq mövzu: panellərdə tünd fon üçün yazılmış inline rənglər (mətn oxunaqlı qalsın).
+   Yalnız interfeys elementlərinə aiddir; xəritənin SVG-si bu seçicilərə düşmür. */
+body[data-ui-variant="modern"]:not([data-ui-theme="dark"]) :is(#sidebar, .tb-menu, #maps-flyout, #lib-flyout, #ref-flyout, #floors-flyout, #startup-modal) [style*="background:#274a7a"]{
+  background:var(--jc-tint) !important; color:var(--jc-accent) !important; border-color:var(--jc-tint-line) !important;
+}
+body[data-ui-variant="modern"]:not([data-ui-theme="dark"]) :is(#sidebar, .tb-menu, #maps-flyout, #lib-flyout, #ref-flyout, #floors-flyout, #startup-modal) :is([style*="background:#26272a"], [style*="background:#232427"], [style*="background:#2f3135"], [style*="background:#1f2023"], [style*="background:#1c1d20"], [style*="background:#14161a"], [style*="background:#2a2d33"], [style*="background:#1f2937"], [style*="background:#12162b"]){
+  background:var(--jc-soft) !important; color:var(--jc-text); border-color:var(--jc-border) !important;
+}
+body[data-ui-variant="modern"]:not([data-ui-theme="dark"]) :is(#sidebar, .tb-menu, #maps-flyout, #lib-flyout, #ref-flyout, #floors-flyout, #startup-modal) :is([style*="background:#333437"], [style*="background:#3a3b3e"], [style*="background:#2f2f33"]){
+  background:var(--jc-panel) !important; color:var(--jc-text) !important; border-color:var(--jc-border) !important;
+}
+body[data-ui-variant="modern"]:not([data-ui-theme="dark"]) :is(#sidebar, .tb-menu, #maps-flyout, #lib-flyout, #ref-flyout, #floors-flyout, #startup-modal) :is([style*="background:#3a2326"], [style*="background:#5c2020"]){
+  background:color-mix(in srgb, var(--jc-err) 9%, var(--jc-panel)) !important; color:var(--jc-err) !important;
+  border-color:color-mix(in srgb, var(--jc-err) 35%, var(--jc-panel)) !important;
+}
+body[data-ui-variant="modern"]:not([data-ui-theme="dark"]) :is(#sidebar, .tb-menu, #maps-flyout, #lib-flyout, #ref-flyout, #floors-flyout, #startup-modal) [style*="color:#cfe0ff"]{ color:var(--jc-accent) !important; }
+body[data-ui-variant="modern"]:not([data-ui-theme="dark"]) :is(#sidebar, .tb-menu, #maps-flyout, #lib-flyout, #ref-flyout, #floors-flyout, #startup-modal) [style*="color:#f4b73f"]{ color:#8A5A00 !important; }
+body[data-ui-variant="modern"]:not([data-ui-theme="dark"]) :is(#sidebar, .tb-menu, #maps-flyout, #lib-flyout, #ref-flyout, #floors-flyout, #startup-modal) [style*="color:#fca5a5"]{ color:var(--jc-err) !important; }
+
+/* panellərin içindəki kartlar və köməkçi düymələr */
+body[data-ui-variant="modern"] :is(.dir-btn, .align-btn, .table-shape-card, .floor-icon-btn, .map-item-actions button, .ref-ctl button, #btn-ref-add, .lib-card){
+  background:var(--jc-panel); border-color:var(--jc-border); color:var(--jc-text);
+}
+body[data-ui-variant="modern"] :is(.dir-btn, .align-btn, .table-shape-card, .floor-icon-btn, .map-item-actions button, .ref-ctl button, #btn-ref-add, .lib-card):hover:not(:disabled){ background:var(--jc-hover); border-color:var(--jc-tint-line); color:var(--jc-text); }
+body[data-ui-variant="modern"] :is(.dir-btn, .table-shape-card).active,
+body[data-ui-variant="modern"] .map-item-actions button.open{ background:var(--jc-tint); border-color:var(--jc-tint-line); color:var(--jc-accent); }
+body[data-ui-variant="modern"] .ref-item{ background:var(--jc-soft); border-color:var(--jc-border); }
+body[data-ui-variant="modern"] .ol-panel{ background:var(--jc-panel); border-color:var(--jc-border); color:var(--jc-text); box-shadow:var(--jc-pop-shadow); }
+body[data-ui-variant="modern"] .ol-eye:hover{ background:var(--jc-hover); color:var(--jc-text); }
+body[data-ui-variant="modern"] #startup-modal .su-big,
+body[data-ui-variant="modern"] #startup-modal .su-item,
+body[data-ui-variant="modern"] #startup-modal .su-h button{ background:var(--jc-soft); border-color:var(--jc-border); color:var(--jc-text); }
+body[data-ui-variant="modern"] #startup-modal .su-big:hover,
+body[data-ui-variant="modern"] #startup-modal .su-item:hover{ background:var(--jc-hover); }
+
+/* panel köməkçi düymələri (Selectoru update et, Dummy, Nömrələri yenilə, Mətnləri düzəlt) */
+body[data-ui-variant="modern"] .btn-text-upright{ background:var(--jc-panel); color:var(--jc-text); border-color:var(--jc-border); border-radius:var(--jc-r); }
+body[data-ui-variant="modern"] .btn-text-upright:hover{ background:var(--jc-hover); border-color:var(--jc-tint-line); }
+/* aktiv olmayan əsas düymələr (məs. "Sıra/yerləri tətbiq et" fayl seçilməyəndə) */
+body[data-ui-variant="modern"] #sidebar button:disabled:not(.jc-step-btn):not(.align-btn):not(.order-btn){
+  background:var(--jc-soft); color:var(--jc-muted); border-color:var(--jc-border);
+}
+
+/* Preview ("Alıcı kimi bax"): tünd fon üçün sabit yazılmış sahələr (Phase 2-də tam yenilənəcək) */
+body[data-ui-variant="modern"] .pv-price input{ background:var(--jc-input); color:var(--jc-text); border-color:var(--jc-border); }
+body[data-ui-variant="modern"] #pv-cta:disabled{ background:var(--jc-soft); color:var(--jc-muted); }
+
+/* ---------- xəta bildirişi (keçid alınmayanda; hər iki görünüşdə) ---------- */
+#jc-toast{
+  display:none; position:fixed; left:50%; bottom:56px; transform:translateX(-50%); z-index:2000;
+  max-width:min(520px, 92vw); padding:10px 14px; border-radius:10px;
+  background:#BA4020; color:#fff; font:600 13px/1.4 "Segoe UI", Inter, Arial, sans-serif;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);
+}
+
+/* ---------- açılış pəncərəsi və Preview: tokenlərlə uyğunlaşdırma ---------- */
+body[data-ui-variant="modern"] #startup-modal .su-card{ background:var(--jc-panel); border:1px solid var(--jc-border); border-radius:16px; color:var(--jc-text); }
+body[data-ui-variant="modern"] #startup-modal .su-big.primary{ background:var(--jc-fill); border-color:var(--jc-fill); color:#fff; }
+
+/* ---------- uyğunlaşan düzülüş ---------- */
+@media (max-width: 1366px){
+  body[data-ui-variant="modern"] #app{ grid-template-columns:58px minmax(0, 1fr) 290px; }
+  body[data-ui-variant="modern"] #toolbar h1{ max-width:220px; }
+}
+@media (max-width: 1280px){
+  body[data-ui-variant="modern"] #app{ grid-template-columns:56px minmax(0, 1fr) 280px; }
+  body[data-ui-variant="modern"] #app-ver{ display:none; }
+  body[data-ui-variant="modern"] #jc-more .jc-lbl,
+  body[data-ui-variant="modern"] #btn-import > span:last-child{ display:none; }
+  body[data-ui-variant="modern"] #toolbar h1{ max-width:170px; }
+}
+@media (max-width: 1140px){
+  body[data-ui-variant="modern"] #btn-quick-save .jc-lbl,
+  body[data-ui-variant="modern"] #btn-save > span:last-child,
+  body[data-ui-variant="modern"] #toolbar #btn-preview .jc-lbl,
+  body[data-ui-variant="modern"] #jc-export .jc-lbl{ display:none; }
+  body[data-ui-variant="modern"] #toolbar #ui-variant button{ width:62px; }
+  body[data-ui-variant="modern"] #toolbar #ui-mode button{ width:50px; }
+}
+/* planşet və kiçik ekran: xüsusiyyətlər paneli açılan panel olur */
+@media (max-width: 1024px){
+  body[data-ui-variant="modern"] #app{
+    grid-template-columns:52px minmax(0, 1fr);
+    grid-template-areas:
+      "top    top"
+      "left   main"
+      "status status";
+  }
+  body[data-ui-variant="modern"] #sidebar{
+    grid-area:auto;
+    position:fixed; top:0; right:0; bottom:0;
+    width:min(340px, 92vw);
+    z-index:80;
+    box-shadow:var(--jc-pop-shadow);
+    transform:translateX(104%);
+    visibility:hidden;
+    transition:transform var(--jc-t) ease, visibility 0s linear var(--jc-t);
+  }
+  body[data-ui-variant="modern"].jc-props-open #sidebar{ transform:none; visibility:visible; transition:transform var(--jc-t) ease, visibility 0s; }
+  body[data-ui-variant="modern"] #jc-backdrop{ display:none; position:fixed; inset:0; z-index:79; background:rgba(15,23,42,.30); }
+  body[data-ui-variant="modern"].jc-props-open #jc-backdrop{ display:block; }
+  body[data-ui-variant="modern"] #jc-props-btn{ display:inline-flex; }
+  body[data-ui-variant="modern"].jc-props-open #jc-props-btn{ background:var(--jc-tint); border-color:var(--jc-tint-line); color:var(--jc-accent); }
+  body[data-ui-variant="modern"] #jc-props-close{
+    display:grid; place-items:center;
+    position:sticky; top:0; float:right; z-index:2;
+    width:34px; height:34px; margin:-6px -6px 0 8px; padding:0;
+    border:1px solid var(--jc-border); border-radius:var(--jc-r);
+    background:var(--jc-panel); color:var(--jc-text);
+  }
+  body[data-ui-variant="modern"] #left-toolbar .lt-btn{ width:38px; height:38px; }
+  body[data-ui-variant="modern"] #toolbar h1{ max-width:140px; }
+}
+@media (max-width: 820px){
+  body[data-ui-variant="modern"] #toolbar h1{ display:none; }
+  body[data-ui-variant="modern"] .jc-st-cats{ display:none; }
+}
+/* planşet və telefon: üst panel iki sıraya keçir, keçidlər ikinci sırada */
+@media (max-width: 900px){
+  body[data-ui-variant="modern"] #toolbar{ flex-wrap:wrap; row-gap:8px; padding:8px 10px; }
+  body[data-ui-variant="modern"] #toolbar::after{ content:''; order:39; flex-basis:100%; height:0; }   /* sətir kəsicisi: keçidlər birlikdə ikinci sırada */
+  body[data-ui-variant="modern"] #ui-variant{ order:40; margin-left:0; }
+  body[data-ui-variant="modern"] #ui-mode{ order:41; }
+  body[data-ui-variant="modern"] #jc-theme{ margin-left:auto; }
+  body[data-ui-variant="modern"] #jc-hist{ margin-left:0; padding-left:6px; }
+  body[data-ui-variant="modern"] #toolbar .tb-fly #btn-save,
+  body[data-ui-variant="modern"] #toolbar #btn-import{ padding:0 !important; width:36px; justify-content:center; }
+}
+/* telefon */
+@media (max-width: 640px){
+  body[data-ui-variant="modern"] #app{ grid-template-columns:48px minmax(0, 1fr); }
+  body[data-ui-variant="modern"] #left-toolbar{ overflow-y:auto; scrollbar-width:none; }
+  body[data-ui-variant="modern"] #left-toolbar .lt-btn{ width:36px; height:36px; }
+  body[data-ui-variant="modern"] .jc-st-mid{ justify-content:flex-start; }
+  body[data-ui-variant="modern"] .jc-st-hint,
+  body[data-ui-variant="modern"] .jc-st-sep{ display:none; }
+  body[data-ui-variant="modern"] #jc-status{ gap:10px; padding:0 10px; }
+}
+/* toxunma ekranı: rahat hədəflər */
+@media (pointer: coarse){
+  body[data-ui-variant="modern"] #toolbar .lt-btn,
+  body[data-ui-variant="modern"] #toolbar .tb-dd{ min-height:40px; height:40px; }
+  body[data-ui-variant="modern"] #left-toolbar .lt-btn{ width:42px; height:42px; }
+  body[data-ui-variant="modern"] #zoom-controls button{ width:38px; height:38px; }
+  body[data-ui-variant="modern"] #sidebar .jc-step-btn{ min-height:40px; }
+  body[data-ui-variant="modern"] #toolbar .tb-menu .lt-btn{ height:40px !important; }
+}

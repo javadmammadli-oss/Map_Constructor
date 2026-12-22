@@ -1,0 +1,82 @@
+/* =====================================================================
+   ui/ui-theme.css — Modern dizayn tokenləri (Light / Dark) + Classic / Modern keçidi
+   ---------------------------------------------------------------------
+   • Tokenlər yalnız body[data-ui-variant="modern"] altında qüvvədədir:
+     Classic görünüşə heç bir təsiri yoxdur.
+   • Mövzu (data-ui-theme) yalnız interfeys rənglərini dəyişir. Xəritənin
+     oturacaq, sektor, artboard və material rəngləri SVG / 3D-dən gəlir və toxunulmur.
+   ===================================================================== */
+
+/* ---- Classic / Modern keçidi (hər iki görünüşdə üst paneldə) ----
+   Mövcud .ui-mode (Simple / Pro) görünüşündən istifadə edir; sürüşən fon öz vəziyyətinə bağlıdır. */
+#ui-variant::before{ transform:none; }
+body[data-ui-variant="modern"] #ui-variant::before{ transform:translateX(100%); }
+#toolbar #ui-variant button{ width:60px; }
+
+/* ---- Modern tokenləri: açıq mövzu (standart) ---- */
+body[data-ui-variant="modern"]{
+  --jc-bg:#F6F8FC;
+  --jc-panel:#FFFFFF;
+  --jc-soft:#F0F3F8;
+  --jc-accent:#2563DF;          /* aktiv vəziyyət, keçid, fokus */
+  --jc-fill:#2563DF;            /* əsas düymənin fonu (hər iki mövzuda ağ mətn) */
+  --jc-fill-h:#1A50C2;
+  --jc-text:#182235;
+  --jc-muted:#57677D;
+  --jc-border:#E0E5ED;
+  --jc-ok:#097860;
+  --jc-err:#BA4020;
+  --jc-input:#FFFFFF;
+  --jc-grid:#D3DAE6;
+  --jc-shade:rgba(32,50,91,.09);
+  --jc-pop-shadow:0 12px 32px rgba(24,34,53,.16), 0 2px 6px rgba(24,34,53,.06);
+  --jc-seg-on:#FFFFFF;
+  --jc-tint:color-mix(in srgb, var(--jc-accent) 11%, var(--jc-panel));
+  --jc-tint-line:color-mix(in srgb, var(--jc-accent) 38%, var(--jc-border));
+  --jc-hover:color-mix(in srgb, var(--jc-text) 6%, var(--jc-panel));
+  --jc-focus:color-mix(in srgb, var(--jc-accent) 30%, transparent);
+  --jc-r:8px;
+  --jc-r-panel:12px;
+  --jc-font:"Segoe UI", Inter, Arial, sans-serif;
+  --jc-t:150ms;
+
+  /* mövcud stil dəyişənləri Modern tokenlərinə bağlanır (mövcud qaydalar özləri uyğunlaşır) */
+  --bg:var(--jc-bg);
+  --panel:var(--jc-panel);
+  --panel-border:var(--jc-border);
+  --text:var(--jc-text);
+  --muted:var(--jc-muted);
+  --accent:var(--jc-fill);
+  --accent-hover:var(--jc-fill-h);
+  --input-bg:var(--jc-input);
+  --card:var(--jc-soft);
+  color-scheme:light;
+}
+
+/* ---- tünd mövzu ---- */
+body[data-ui-variant="modern"][data-ui-theme="dark"]{
+  --jc-bg:#17191E;
+  --jc-panel:#232529;
+  --jc-soft:#30333A;
+  --jc-accent:#639FFF;
+  --jc-text:#F1F4FA;
+  --jc-muted:#ABB5C7;
+  --jc-border:#3B3E46;
+  --jc-ok:#57D5AE;
+  --jc-err:#FFA386;
+  --jc-input:#1C1E22;
+  --jc-grid:#363A44;
+  --jc-shade:rgba(0,0,0,.30);
+  --jc-pop-shadow:0 14px 36px rgba(0,0,0,.5);
+  --jc-seg-on:#41454F;
+  --jc-hover:color-mix(in srgb, var(--jc-text) 8%, var(--jc-panel));
+  color-scheme:dark;
+}
+
+/* ---- azaldılmış hərəkət ---- */
+@media (prefers-reduced-motion: reduce){
+  body[data-ui-variant="modern"]{ --jc-t:0ms; }
+  body[data-ui-variant="modern"] *, body[data-ui-variant="modern"] *::before, body[data-ui-variant="modern"] *::after{
+    transition-duration:0ms !important; animation-duration:0ms !important;
+  }
+}
