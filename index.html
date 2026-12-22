@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <title>iticket constructor</title>
 <!-- VERSİYA: yalnız burada dəyişir. Kiçik yeniləmə: 1 → 1.1 → 1.2; böyük yeniləmə: 2, 3. Siyahı: README.md → "Versiyalar" -->
-<script>window.APP_VERSION = '1.2';</script>
+<script>window.APP_VERSION = '1.3';</script>
 <style>
   :root{
     --bg:#1e1f22;
@@ -2636,8 +2636,10 @@
       const ex = b.x - a.x, ey = b.y - a.y, l = Math.hypot(ex, ey) || 1;
       edges.push({ x: ex / l, y: ey / l });
     }
-    const e0 = edges[0];
-    const sgn = ((e0.y) * (-vy) + (-e0.x) * (-vx)) >= 0 ? 1 : -1;                  // 1-ci kənarın xarici normalı yuxarı baxmalıdır
+    // xarici normalın işarəsi konturun dolanma istiqamətindən (sahənin işarəsi) götürülür: maili və şaquli sıralarda da fon çölə genişlənir
+    let area2 = 0;
+    for (let i = 0; i < N; i++){ const a = P0[i], b = P0[(i + 1) % N]; area2 += (a.x - P0[0].x) * (b.y - P0[0].y) - (b.x - P0[0].x) * (a.y - P0[0].y); }
+    const sgn = area2 >= 0 ? 1 : -1;
     const nrm = function(e){ return { x: sgn * e.y, y: -sgn * e.x }; };
     // hər kənarın kənara sürüşmə məsafəsi: yan uclarda daha çox, üst (ad üçün) kənarlarda əlavə EXT
     const dEdge = edges.map(function(e, i){
@@ -2663,6 +2665,10 @@
         else out.push(q);
       }
       if (i < nTop && Math.abs(V.x - topCx) < topMidDist){ topMidDist = Math.abs(V.x - topCx); topOutY = q.y; }
+    }
+    if (Math.abs(ay) > Math.abs(ax)){                                                // şaquli sıralar: ad sektorun eninin ortasında, ən yuxarıda
+      const xs = out.map(function(p){ return p.x; }), ys = out.map(function(p){ return p.y; });
+      return { pts: out, cx: (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2, nameY: Math.min.apply(null, ys) + SECTOR_NAME_GAP + SECTOR_NAME_SIZE * 0.72 };
     }
     return { pts: out, cx: topCx, nameY: (topOutY != null ? topOutY : Math.min.apply(null, out.map(function(p){ return p.y; }))) + SECTOR_NAME_GAP + SECTOR_NAME_SIZE * 0.72 };
   }
@@ -2838,14 +2844,25 @@
         if (Math.abs(a * x + c0 * y + e - cx) > half + r) return;
         top = Math.min(top, b * x + d * y + f - r);
       });
+      // şaquli sıralarda sıra nömrələri yuxarıda olur: ad onların da üstündə durur
+      Array.prototype.forEach.call(row.querySelectorAll('text[id^="ROWLABEL_"]'), function(t){
+        if (t.getAttribute('display') === 'none') return;
+        const x = parseFloat(t.getAttribute('x')), y = parseFloat(t.getAttribute('y'));
+        if (!isFinite(x) || !isFinite(y) || Math.abs(a * x + c0 * y + e - cx) > half + 4) return;
+        top = Math.min(top, b * x + d * y + f - 3);
+      });
     });
     return Math.min(defY, top - 3);
   }
+  // ad sektorun ən üst qatında durur: fon və sıralar (sonradan əlavə olunanlar da) onu örtmür
+  function raiseSectorName(sectorEl, lab){ if (lab && sectorEl.lastElementChild !== lab) sectorEl.appendChild(lab); }
   // açılan (əvvəl saxlanmış) xəritədə yerlərin arxasında qalan adları yuxarı qaldırır; əl ilə yerləşdirilmiş ada toxunmur
   function liftSectorNames(){
     getAllSectorGroups().forEach(function(sc){
       const lab = Array.prototype.find.call(sc.children, function(n){ return n.tagName === 'text' && n.getAttribute('data-role') === 'sector-label'; });
-      if (!lab || lab.getAttribute('data-label-custom') === '1' || lab.getAttribute('transform')) return;
+      if (!lab) return;
+      raiseSectorName(sc, lab);
+      if (lab.getAttribute('data-label-custom') === '1' || lab.getAttribute('transform')) return;
       const x = parseFloat(lab.getAttribute('x')), y = parseFloat(lab.getAttribute('y'));
       if (!isFinite(x) || !isFinite(y)) return;
       const ny = sectorNameY(sc, x, y);
@@ -2870,6 +2887,7 @@
         lab0.setAttribute('fill', '#111111'); lab0.setAttribute('pointer-events', 'none');
         sectorEl.insertBefore(lab0, rc.nextSibling);
       }
+      raiseSectorName(sectorEl, lab0);
       let bb0 = null;
       try { bb0 = rc.getBBox(); } catch (err){}
       if (bb0 && (bb0.width || bb0.height)){
@@ -2899,6 +2917,7 @@
       lab.setAttribute('pointer-events', 'none');
       sectorEl.insertBefore(lab, rc.nextSibling);
     }
+    raiseSectorName(sectorEl, lab);
     const ol = sectorOutline(sectorEl);
     if (!ol){ rc.setAttribute('display', 'none'); lab.setAttribute('display', 'none'); return; }
     let sp = rc;
@@ -5276,6 +5295,10 @@
       `Bu blokda sıra: <b>${rowsData.length}</b><br>` +
       `Bu blokda yer: <b>${addedSeats}</b><br>` +
       `Cəmi sıra (indiyədək): <b>${interactiveRowCounter}</b>`;
+
+    // çəkiliş bitən kimi fon (SELECTOR) və ad görünür: aşağıda sektor "aktiv"likdən çıxır və pushHistory onu artıq yeniləmir
+    ensureSectorSelector(sectorGroup);
+    syncSectorSelector(sectorGroup);
 
     clearPreviewGroup();
     resetDrawState();

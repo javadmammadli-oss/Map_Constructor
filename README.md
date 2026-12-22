@@ -34,6 +34,7 @@ Hazırkı versiya başlığın yanında və açılış pəncərəsində görün�
 
 Hər yeniləmədə nömrəni artırın və aşağıya bir sətir əlavə edin.
 
+- **V1.3** (22.12.2026): siçanla çəkilən sektorun fonu və adı dərhal görünür, ad həmişə ən üst qatdadır; maili və şaquli sıralarda ağ fon düzgün ölçüdədir.
 - **V1.2** (22.12.2026): sektorun adı yerlərin arxasında qalmır, birinci sıranın üstündə yazılır.
 - **V1.1** (22.12.2026): ad "iticket constructor" oldu.
 - **V1** (22.12.2026): Simple / Pro rejimi, 3D yalnız açılanda yüklənir, yeni düymə düzülüşü, versiya nömrəsi.
