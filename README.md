@@ -22,4 +22,4 @@ Xəritələr serverə yox, yalnız sizin kompüterinizə saxlanılır. Hər isti
 
 ## Yeniləmələri GitHub-a göndərmək (sahibi üçün)
 
-Yerli dəyişikliklərdən sonra `github-yenile.bat` faylını iki dəfə klikləyin. Skript dəyişiklikləri commit edib GitHub-a göndərir, sayt 1-2 dəqiqəyə yenilənir. `maps/` qovluğu, PDF-lər və `backup-*` qovluqları repoya düşmür (`.gitignore`).
+Yerli dəyişikliklərdən sonra `github-yenile.bat` faylını iki dəfə klikləyin. Skript dəyişiklikləri commit edib GitHub-a göndərir, sayt 1-2 dəqiqəyə yenilənir. `maps/` qovluğundakı xəritələr repoya düşmür (`.gitignore`).
