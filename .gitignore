@@ -1,0 +1,13 @@
+# Şəxsi və yerli fayllar (repoya düşmür)
+*.pdf
+desktop.ini
+Thumbs.db
+.stfolder/
+.stignore
+.claude/
+backup-*/
+__pycache__/
+
+# Xəritələr yerli qalır (yalnız README repoda)
+maps/*
+!maps/README.txt

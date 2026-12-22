@@ -1,0 +1,3 @@
+*.bat text eol=crlf
+lib/*-glb.js -diff
+lib/seat-fbx.js -diff
