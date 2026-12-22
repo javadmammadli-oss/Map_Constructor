@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <title>iticket constructor</title>
 <!-- VERSİYA: yalnız burada dəyişir. Kiçik yeniləmə: 1 → 1.1 → 1.2; böyük yeniləmə: 2, 3. Siyahı: README.md → "Versiyalar" -->
-<script>window.APP_VERSION = '1.1';</script>
+<script>window.APP_VERSION = '1.2';</script>
 <style>
   :root{
     --bg:#1e1f22;
@@ -2823,6 +2823,35 @@
     });
     return n + '|' + Math.round(sx * 10) + '|' + Math.round(sy * 10);
   }
+  // sektor adının y-i: adın eninə düşən yerlərin (və dummy yerlərin) hamısından yuxarıda — ad heç vaxt yerlərin arxasında qalmır.
+  // Düz sektorda fonun üst kənarı ilə birinci sıra arasındakı ağ zolağa düşür; yer varsa standart (defY) hündürlük saxlanır.
+  function sectorNameY(sectorEl, cx, defY){
+    const half = sectorLabelText(sectorEl).length * SECTOR_NAME_SIZE * 0.36 + 2;
+    let top = Infinity;
+    getRowsOf(sectorEl).forEach(function(row){
+      let m = null;
+      try { const k = row.transform.baseVal.consolidate(); m = k ? k.matrix : null; } catch (err){}
+      const a = m ? m.a : 1, b = m ? m.b : 0, c0 = m ? m.c : 0, d = m ? m.d : 1, e = m ? m.e : 0, f = m ? m.f : 0;
+      Array.prototype.forEach.call(row.querySelectorAll('circle'), function(c){
+        const t = getElementTranslate(c), r = parseFloat(c.getAttribute('r')) || RADIUS;
+        const x = parseFloat(c.getAttribute('cx')) + t.dx, y = parseFloat(c.getAttribute('cy')) + t.dy;
+        if (Math.abs(a * x + c0 * y + e - cx) > half + r) return;
+        top = Math.min(top, b * x + d * y + f - r);
+      });
+    });
+    return Math.min(defY, top - 3);
+  }
+  // açılan (əvvəl saxlanmış) xəritədə yerlərin arxasında qalan adları yuxarı qaldırır; əl ilə yerləşdirilmiş ada toxunmur
+  function liftSectorNames(){
+    getAllSectorGroups().forEach(function(sc){
+      const lab = Array.prototype.find.call(sc.children, function(n){ return n.tagName === 'text' && n.getAttribute('data-role') === 'sector-label'; });
+      if (!lab || lab.getAttribute('data-label-custom') === '1' || lab.getAttribute('transform')) return;
+      const x = parseFloat(lab.getAttribute('x')), y = parseFloat(lab.getAttribute('y'));
+      if (!isFinite(x) || !isFinite(y)) return;
+      const ny = sectorNameY(sc, x, y);
+      if (ny < y - 0.01) lab.setAttribute('y', ny);
+    });
+  }
   function syncSectorSelector(sectorEl){
     const rc = getSectorSelectorRect(sectorEl);
     if (!rc) return;
@@ -2849,7 +2878,7 @@
         lab0.textContent = sectorLabelText(sectorEl);
         if (lab0.getAttribute('data-label-custom') !== '1'){
           lab0.setAttribute('x', bb0.x + bb0.width / 2);
-          lab0.setAttribute('y', bb0.y + SECTOR_NAME_GAP + SECTOR_NAME_SIZE * 0.72);
+          lab0.setAttribute('y', sectorNameY(sectorEl, bb0.x + bb0.width / 2, bb0.y + SECTOR_NAME_GAP + SECTOR_NAME_SIZE * 0.72));
         }
       }
       return;
@@ -2885,7 +2914,7 @@
     lab.textContent = sectorLabelText(sectorEl);
     if (lab.getAttribute('data-label-custom') !== '1'){          // istifadəçi Edit seats-də əl ilə yerləşdiribsə toxunulmur
       lab.setAttribute('x', ol.cx);
-      lab.setAttribute('y', ol.nameY);
+      lab.setAttribute('y', sectorNameY(sectorEl, ol.cx, ol.nameY));
     }
   }
   function syncAllSectorSelectors(){
@@ -3078,6 +3107,7 @@
     currentSvg = svg;
     stageSize = { width: width, height: height };
     els.emptyHint.classList.add('hidden');
+    try { liftSectorNames(); } catch (err){ console.error(err); }
     try { const abr = getArtboardRect(); const abi = document.getElementById('artboardColor'); if (abr && abi) abi.value = abr.getAttribute('fill') || '#f2f2f2'; } catch (err){}
     resetSelection();
     refreshRowLayoutPanel();
