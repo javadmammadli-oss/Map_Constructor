@@ -160,6 +160,30 @@
   /* 2D-də Boolean (Subtract) shape-ləri və custom platforma xətt/sahələrini gizlət (yalnız görünüş; 3D və data dəyişmir) */
   #viewport.hide-bool2d g[data-role="shape-root"][data-cut="1"], #viewport.hide-bool2d [data-role="cplat-line"], #viewport.hide-bool2d [data-role="cplat-line-b"], #viewport.hide-bool2d [data-role="cplat-area"], #viewport.hide-bool2d [data-role="cplat-preview"], #viewport.hide-bool2d [data-role="cplat-preview-b"]{ visibility:hidden !important; pointer-events:none !important; }
   #viewport.hide-selectors2d g[data-role="sector-root"] > [data-role="sector-selector"]{ visibility:hidden !important; }
+  /* ===== Simple / Pro interfeys rejimi =====
+     body.ui-simple (standart, hər açılışda): yalnız 2D xəritə çəkmək üçün lazım olanlar görünür.
+     3D ilə bağlı düymə, alət və parametrlər gizlənir; data dəyişmir (Pro-ya keçəndə hamısı yerindədir). */
+  #toolbar .tb-brand{ flex:1 0 auto; display:flex; align-items:center; gap:10px; }
+  #toolbar .tb-brand h1{ flex:none; max-width:320px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ui-mode{ position:relative; display:inline-flex; flex:none; padding:2px; border-radius:999px; background:var(--bg); border:1px solid var(--panel-border); }
+  .ui-mode::before{ content:''; position:absolute; top:2px; bottom:2px; left:2px; width:calc(50% - 2px); border-radius:999px; background:var(--accent); box-shadow:0 2px 8px rgba(79,70,229,.35); transition:transform .18s ease; }
+  body:not(.ui-simple) .ui-mode::before{ transform:translateX(100%); }
+  #toolbar .ui-mode button{ position:relative; z-index:1; width:58px; height:24px; margin:0; padding:0; border:0; border-radius:999px; background:transparent; color:var(--muted); font-size:11px; font-weight:700; letter-spacing:.03em; cursor:pointer; box-shadow:none; }
+  #toolbar .ui-mode button:hover{ background:transparent; color:var(--text); }
+  #toolbar .ui-mode button.on{ color:#fff; }
+  #toolbar .ui-mode button:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+  body.ui-simple .pro-only,
+  body.ui-simple #btn-3d, body.ui-simple #btn-host, body.ui-simple #btn-export-3d-zip-top,
+  body.ui-simple #camslots, body.ui-simple #btn-plat2d, body.ui-simple #btn-hide-bool, body.ui-simple #btn-plat2d-v,
+  body.ui-simple #view3d,
+  body.ui-simple #btn-picker, body.ui-simple #btn-plat, body.ui-simple #btn-focal, body.ui-simple #btn-library, body.ui-simple #lib-flyout,
+  body.ui-simple #params-3d-panel, body.ui-simple #btn-export-3d-zip,
+  body.ui-simple .pv-seg:has(#pv-view-3d),
+  body.ui-simple #viewport #ASSET_LAYER, body.ui-simple #viewport #PLAT2D_LAYER,
+  body.ui-simple #viewport [data-role="focal-root"], body.ui-simple #viewport [data-role="focal-guides"],
+  body.ui-simple #viewport g[data-role="shape-root"][data-cut="1"],
+  body.ui-simple #viewport [data-role="cplat-line"], body.ui-simple #viewport [data-role="cplat-line-b"], body.ui-simple #viewport [data-role="cplat-area"],
+  body.ui-simple #viewport [data-role="cplat-preview"], body.ui-simple #viewport [data-role="cplat-preview-b"]{ display:none !important; }
   #selslots, #camslots{ display:flex; align-items:center; gap:4px; margin-left:6px; }
   #camslots .selslot{ width:28px; height:28px; margin:0; padding:0; border-radius:7px; border:1px dashed #4a4c52; background:transparent; color:var(--muted); font-size:12px; font-weight:700; cursor:pointer; }
   #camslots .selslot.full{ border:1px solid #38bdf8; color:#7dd3fc; background:rgba(56,189,248,.12); }
@@ -1269,7 +1293,7 @@
   .btn-grid > button.hidden{ display:none; }
 </style>
 </head>
-<body>
+<body class="ui-simple">
 <div id="app">
 
   <div id="left-toolbar">
@@ -1299,7 +1323,7 @@
         <path d="M14.2 5.8l4 4a1.7 1.7 0 000-2.4l-1.6-1.6a1.7 1.7 0 00-2.4 0z" fill="currentColor"/>
       </svg>
     </button>
-    <button id="btn-grp-rows" class="lt-btn lt-grp" type="button" title="Sıralar — düz və əyri sıra">
+    <button id="btn-grp-rows" class="lt-btn lt-grp" type="button" title="Sıralar — klik: düz sıra (və ya son seçilən); basıb saxla və ya sağ klik: düz / əyri sıra seçimi">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" id="grp-rows-ic">
         <circle cx="5" cy="8" r="1.6" fill="currentColor"/><circle cx="10" cy="8" r="1.6" fill="currentColor"/><circle cx="15" cy="8" r="1.6" fill="currentColor"/><circle cx="20" cy="8" r="1.6" fill="currentColor"/>
         <path d="M3.5 19C7 13 17 13 20.5 19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="0.1 3.4"/>
@@ -1457,7 +1481,13 @@
 
   <div id="viewport-wrap">
     <div id="toolbar">
-      <h1>javad constructor</h1>
+      <div class="tb-brand">
+        <h1>javad constructor</h1>
+        <div id="ui-mode" class="ui-mode" role="radiogroup" aria-label="İnterfeys rejimi">
+          <button type="button" id="ui-mode-simple" class="on" role="radio" aria-checked="true" title="Simple — yalnız 2D xəritə çəkmək üçün lazım olanlar (sektor, sıra, masa, forma, GA, export). Hər açılışda bu rejimlə başlayır.">Simple</button>
+          <button type="button" id="ui-mode-pro" role="radio" aria-checked="false" title="Pro — bütün alətlər: 3D görünüş, 3D parametrlər, platforma, fokus nöqtəsi, asset-lər, 3D export və Host">Pro</button>
+        </div>
+      </div>
       <button id="btn-quick-save" class="lt-btn" type="button" title="Xəritəni saxla (Ctrl+S)" style="width:auto;padding:0 12px;margin:0;font-size:12px;font-weight:700;">💾 Saxla<span id="qs-dot" style="display:none;color:#f4b73f;margin-left:5px;" title="Saxlanmamış dəyişiklik var">●</span></button>
       <div id="selslots" title="Seçilmiş yerləri yadda saxla (3 yuva) və istənilən vaxt yenidən seç">
         <button id="btn-sel-save" class="lt-btn" type="button" title="Seçimi saxla: hazırda seçilmiş yerlər növbəti yuvaya yazılır (1 → 2 → 3 → 1 ...)" style="width:auto;padding:0 10px;margin:0;font-size:12px;font-weight:700;">⭐ Seçimi saxla</button>
@@ -1473,7 +1503,7 @@
       <button id="btn-host" class="lt-btn" type="button" title="Host — xəritənin 3D görünüşünü eyni şəbəkədəki başqa kompüter / telefonda aç (link yarat)" style="width:auto;padding:0 10px;margin:0;font-size:12px;font-weight:700;">🌐 Host</button>
       <button id="btn-export-3d-zip-top" class="lt-btn" type="button" title="3D xəritəni POS üçün ZIP kimi export et (scene.gltf + coordinates.gltf + seat.fbx)" style="width:auto;padding:0 10px;margin:0;font-size:12px;font-weight:700;">⬇ 3D Export</button>
       <button id="btn-preview" class="lt-btn" type="button" title="Preview — xəritəni alıcı kimi test et" style="width:auto;padding:0 12px;margin:0;font-size:12px;font-weight:700;background:#2f9e57;border-color:#2f9e57;color:#fff;">▶ Preview</button>
-      <button id="btn-3d" class="lt-btn active" type="button" title="3D görünüş (avtomatik)" style="width:auto;padding:0 12px;margin:0;font-size:12px;font-weight:700;">3D</button>
+      <button id="btn-3d" class="lt-btn" type="button" title="3D görünüşü aç / bağla" style="width:auto;padding:0 12px;margin:0;font-size:12px;font-weight:700;">3D</button>
       <div id="zoom-controls">
         <button id="btn-zoom-out" title="Kiçilt">−</button>
         <span id="zoom-level">100%</span>
@@ -1499,7 +1529,7 @@
         </div>
       </div>
     </div>
-    <div id="view3d">
+    <div id="view3d" class="hidden">
       <div id="view3d-bar"><button id="btn-3d-fit" type="button">⤢ Sığdır</button><button id="btn-ol-3d" type="button" title="Outliner — 3D səhnədə nələr var, gizlət / göstər / sil">☰ Outliner</button><button id="btn-3d-zip" type="button" title="3D xəritəni POS üçün ZIP kimi export et (scene.gltf + coordinates.gltf + seat.fbx)">⬇ ZIP</button></div>
       <div class="ol-panel hidden" id="ol-3d" data-mode="3d"></div>
       <div id="view3d-info">3D hazırlanır…</div>
@@ -1546,7 +1576,7 @@
       <div class="divider"></div>
 
       <div class="floors-eyebrow">MASALARIN STANDART RƏNGİ</div>
-      <div class="floors-desc">Masa seçmədən: yeni masalar bu rəngdə çəkilir, 3D-də isə rəngi ayrıca təyin olunmamış bütün masalar bu rəngdə görünür.</div>
+      <div class="floors-desc">Masa seçmədən: yeni masalar bu rəngdə çəkilir<span class="pro-only">, 3D-də isə rəngi ayrıca təyin olunmamış bütün masalar bu rəngdə görünür</span>.</div>
       <div class="row2">
         <div class="field"><label for="tableDefColor2d">2D rəng</label><input type="color" id="tableDefColor2d" value="#1f2937"></div>
         <div class="field"><label for="tableDefColor3d" title="3D-də masaların standart rəngi. Seçilməyibsə 2D rəngdən götürülür (solğunlaşdırılmış).">3D rəng</label><input type="color" id="tableDefColor3d" value="#1f2937"></div>
@@ -1596,7 +1626,7 @@
 
     <div id="params-shape-panel" class="hidden">
       <h2>Shape</h2>
-      <div class="selection-note" style="margin-top:-8px;">Növü seçin, sonra kətanda sürükləyərək çəkin. 3D-də 2D-dəki ölçüdə eyni forma yaranır. Rəngləri 2D və 3D üçün ayrı idarə edin.</div>
+      <div class="selection-note" style="margin-top:-8px;">Növü seçin, sonra kətanda sürükləyərək çəkin.<span class="pro-only"> 3D-də 2D-dəki ölçüdə eyni forma yaranır. Rəngləri 2D və 3D üçün ayrı idarə edin.</span></div>
       <div class="table-shape-cards">
         <button type="button" class="table-shape-card active" id="shapeTypeRect" data-shape="rect">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="6" width="16" height="12" rx="1.5" stroke="currentColor" stroke-width="1.6"/></svg>
@@ -7958,7 +7988,7 @@
     const bs = 'width:auto;margin:0;padding:6px 10px;font-size:12px;';
     els.selectionPanelBody.innerHTML = '<div class="rowlayout-card" style="margin-top:12px;">' +
       '<div class="rowlayout-card-head"><span>Dummy yer' + (n > 1 ? ' — ' + n + ' seçilib' : '') + '</span></div>' +
-      '<div class="selection-note" style="margin:0 0 8px;">Oturacaq sayılmır — yalnız 3D platformaya və selector fonuna forma verir. Tutub sürüşdürün (seçilmişlərin hamısı birlikdə hərəkət edir). <b>Shift+klik</b> = seçimə əlavə et / çıxar. Edit seats aktiv olanda qutu oturacaqlarla dummy-ləri birlikdə seçir; <b>Alt+qutu</b> yalnız dummy-ləri seçir.</div>' +
+      '<div class="selection-note" style="margin:0 0 8px;">Oturacaq sayılmır — yalnız <span class="pro-only">3D platformaya və </span>selector fonuna forma verir. Tutub sürüşdürün (seçilmişlərin hamısı birlikdə hərəkət edir). <b>Shift+klik</b> = seçimə əlavə et / çıxar. Edit seats aktiv olanda qutu oturacaqlarla dummy-ləri birlikdə seçir; <b>Alt+qutu</b> yalnız dummy-ləri seçir.</div>' +
       '<div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" id="dmDup" style="' + bs + 'background:#274a7a;color:#cfe0ff;border:1px solid #2f6fd6;" title="Ctrl+D">⧉ Dublikat et (Ctrl+D)</button>' +
       '<button type="button" id="dmDel" style="' + bs + 'background:#3a2326;color:#fca5a5;border:1px solid #7f1d1d;">🗑 Sil (Delete)</button>' +
       (row && rowAll > n ? '<button type="button" id="dmRowAll" style="' + bs + '">Sıradakı hamısını seç (' + rowAll + ')</button>' : '') + '</div></div>';
@@ -8405,7 +8435,7 @@
     if (!seats.length || !els.selectionPanelBody) return;
     const cur = Math.round(seatYawOf(seats[0]) * 10) / 10;
     const box = document.createElement('div');
-    box.className = 'rowlayout-card'; box.style.marginTop = '12px';
+    box.className = 'rowlayout-card pro-only'; box.style.marginTop = '12px';
     const bs = 'width:auto;margin:0;padding:5px 9px;font-size:12px;';
     box.innerHTML = '<div class="rowlayout-card-head"><span>3D fırlanma — öz oxunda (°)</span><span class="rowlayout-info" title="Seçilmiş hər oturacaq 3D-də öz mərkəzi ətrafında fırlanır (2D-də mövqe dəyişmir). Sektorun ümumi oturacaq fırlanmasına əlavə olunur. Slayder = hamısına eyni mütləq bucaq; düymələr = hər oturacağın öz bucağına əlavə.">ⓘ</span></div>' +
       '<div class="slider-row"><input type="range" id="seatYawR" min="-180" max="180" step="1" value="' + cur + '"><input type="number" id="seatYawN" class="slider-value" min="-180" max="180" step="1" value="' + cur + '"></div>' +
@@ -10886,8 +10916,8 @@
       '<div class="rowlayout-card">' +
         '<div class="selection-note" style="margin-top:0;">Seçilmiş masalar: ' + names.map(escapeHtml).join(', ') + '</div>' +
         r0 +
-        '<div class="divider" style="margin:10px 0;"></div>' +
-        '<div class="selection-note" style="margin-top:0;">3D görünüş (seçilmiş bütün masalar üçün)</div>' +
+        '<div class="divider pro-only" style="margin:10px 0;"></div>' +
+        '<div class="selection-note pro-only" style="margin-top:0;">3D görünüş (seçilmiş bütün masalar üçün)</div>' +
         '<div class="row2">' +
           panelField('3D ölçü (×)', '<input type="number" id="ctxTablesScale" min="0.2" max="3" step="0.05" value="' + table3dNum(tablesArr[0], 'data-3d-scale', 1) + '">') +
           panelField('3D hündürlük (m)', '<input type="number" id="ctxTablesHeight" min="0.2" max="3" step="0.05" value="' + table3dNum(tablesArr[0], 'data-3d-height', 0.35) + '">') +
@@ -10987,8 +11017,8 @@
         `<div class="selection-note" style="margin-top:0;">Dəyişikliklər dərhal tətbiq olunur.</div>` +
         panelField('Masa adı', `<input type="text" id="ctxTableName" value="${escapeHtml(nameText)}">`) +
         fieldsHtml +
-        `<div class="divider" style="margin:10px 0;"></div>` +
-        `<div class="selection-note" style="margin-top:0;">3D görünüş (yalnız bu masa üçün)</div>` +
+        `<div class="divider pro-only" style="margin:10px 0;"></div>` +
+        `<div class="selection-note pro-only" style="margin-top:0;">3D görünüş (yalnız bu masa üçün)</div>` +
         `<div class="row2">` +
           panelField('3D ölçü (×)', `<input type="number" id="ctxTable3dScale" min="0.2" max="3" step="0.05" value="${table3dNum(tableEl, 'data-3d-scale', 1)}">`) +
           panelField('3D hündürlük (m)', `<input type="number" id="ctxTable3dHeight" min="0.2" max="3" step="0.05" value="${table3dNum(tableEl, 'data-3d-height', 0.35)}">`) +
@@ -13305,12 +13335,12 @@
     shapes: {
       btn: 'btn-grp-shapes', title: 'FORMALAR',
       items: [
-        { id: 'rect', label: 'Düzbucaqlı', sub: '2D və 3D-də eyni ölçü', icon: 'rect', on: function(){ return shapeMode && shapeType === 'rect' && !shapeCut; }, run: function(){ if (shapeMode && shapeType === 'rect' && !shapeCut) stopShapeMode(); else setShapeTool('rect'); } },
+        { id: 'rect', label: 'Düzbucaqlı', sub: '2D və 3D-də eyni ölçü', subS: 'Sürüşdürərək çək', icon: 'rect', on: function(){ return shapeMode && shapeType === 'rect' && !shapeCut; }, run: function(){ if (shapeMode && shapeType === 'rect' && !shapeCut) stopShapeMode(); else setShapeTool('rect'); } },
         { id: 'circle', label: 'Dairə', sub: 'Sürüşdürmə qutusuna sığan', icon: 'circle', on: function(){ return shapeMode && shapeType === 'circle' && !shapeCut; }, run: function(){ if (shapeMode && shapeType === 'circle' && !shapeCut) stopShapeMode(); else setShapeTool('circle'); } },
-        { id: 'cutrect', label: 'Subtract · Düzbucaqlı', sub: '3D platformadan (pilləkəndən) sahəni çıxarır', icon: 'cutrect', on: function(){ return shapeMode && shapeType === 'rect' && shapeCut; }, run: function(){ if (shapeMode && shapeType === 'rect' && shapeCut) stopShapeMode(); else setShapeTool('rect', true); } },
-        { id: 'cutcircle', label: 'Subtract · Dairə', sub: '3D platformadan (pilləkəndən) sahəni çıxarır', icon: 'cutcircle', on: function(){ return shapeMode && shapeType === 'circle' && shapeCut; }, run: function(){ if (shapeMode && shapeType === 'circle' && shapeCut) stopShapeMode(); else setShapeTool('circle', true); } },
+        { id: 'cutrect', pro: true, label: 'Subtract · Düzbucaqlı', sub: '3D platformadan (pilləkəndən) sahəni çıxarır', icon: 'cutrect', on: function(){ return shapeMode && shapeType === 'rect' && shapeCut; }, run: function(){ if (shapeMode && shapeType === 'rect' && shapeCut) stopShapeMode(); else setShapeTool('rect', true); } },
+        { id: 'cutcircle', pro: true, label: 'Subtract · Dairə', sub: '3D platformadan (pilləkəndən) sahəni çıxarır', icon: 'cutcircle', on: function(){ return shapeMode && shapeType === 'circle' && shapeCut; }, run: function(){ if (shapeMode && shapeType === 'circle' && shapeCut) stopShapeMode(); else setShapeTool('circle', true); } },
         { id: 'line', label: 'Xətt', sub: 'Sürüşdürərək çək, qalınlığı dəyiş', icon: 'line', on: function(){ return shapeMode && shapeType === 'line' && !shapeRail; }, run: function(){ if (shapeMode && shapeType === 'line' && !shapeRail) stopShapeMode(); else setShapeTool('line'); } },
-        { id: 'rail', label: 'Handrail', sub: 'Çox nöqtəli çək · 3D-də dəmir məhəccər', icon: 'rail', on: function(){ return shapeMode && shapeType === 'line' && shapeRail; }, run: function(){ if (shapeMode && shapeType === 'line' && shapeRail) stopShapeMode(); else setShapeTool('line', false, true); } },
+        { id: 'rail', pro: true, label: 'Handrail', sub: 'Çox nöqtəli çək · 3D-də dəmir məhəccər', icon: 'rail', on: function(){ return shapeMode && shapeType === 'line' && shapeRail; }, run: function(){ if (shapeMode && shapeType === 'line' && shapeRail) stopShapeMode(); else setShapeTool('line', false, true); } },
         { id: 'ga', label: 'General Admission', sub: 'Ad, yer sayı, rəng', icon: 'ga', on: function(){ return shapeMode && shapeType === 'ga'; }, run: function(){ if (shapeMode && shapeType === 'ga') stopShapeMode(); else setShapeTool('ga'); } }
       ]
     }
@@ -13320,10 +13350,12 @@
   function openLtPop(key){
     const g = LT_GROUPS[key], pop = document.getElementById('lt-pop'), btn = document.getElementById(g.btn);
     pop.innerHTML = '<div class="lt-pop-h">' + g.title + '</div>';
+    const pro = isProUI();
     g.items.forEach(function(it){
+      if (it.pro && !pro) return;                                   // Simple: yalnız 2D alətləri
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'lt-pop-i' + (it.on() ? ' on' : '');
-      b.innerHTML = LT_SVG[it.icon] + '<span>' + it.label + '<small>' + it.sub + '</small></span>';
+      b.innerHTML = LT_SVG[it.icon] + '<span>' + it.label + '<small>' + ((!pro && it.subS) || it.sub) + '</small></span>';
       b.addEventListener('click', function(){ closeLtPop(); it.run(); refreshToolbarGroups(); });
       pop.appendChild(b);
     });
@@ -13333,17 +13365,44 @@
     pop.style.top = Math.min(rc.top, window.innerHeight - pop.offsetHeight - 10) + 'px';
     ltPopFor = key;
   }
+  // Qısa klik birbaşa aləti seçən qruplar (son istifadə olunan; standart = ilk alət). Seçimlər: basıb saxla (~0.45 s) və ya sağ klik.
+  const LT_QUICK = { rows: 'straight' };
   function refreshToolbarGroups(){
     Object.keys(LT_GROUPS).forEach(function(k){
       const g = LT_GROUPS[k], btn = document.getElementById(g.btn);
       const act = g.items.find(function(it){ return it.on(); });
       btn.classList.toggle('active', !!act);
+      if (act && k in LT_QUICK) LT_QUICK[k] = act.id;
       if (act && k === 'rows') document.getElementById('grp-rows-ic').outerHTML = LT_SVG[act.icon].replace('<svg ', '<svg id="grp-rows-ic" ').replace('width="22" height="22"', 'width="17" height="17"');
     });
   }
   Object.keys(LT_GROUPS).forEach(function(k){
-    document.getElementById(LT_GROUPS[k].btn).addEventListener('click', function(e){
+    const btn = document.getElementById(LT_GROUPS[k].btn);
+    if (!(k in LT_QUICK)){
+      btn.addEventListener('click', function(e){
+        e.stopPropagation();
+        if (ltPopFor === k) closeLtPop(); else openLtPop(k);
+      });
+      return;
+    }
+    let holdT = null, held = false;
+    const cancelHold = function(){ clearTimeout(holdT); holdT = null; };
+    btn.addEventListener('pointerdown', function(e){
+      if (e.button !== 0) return;
+      held = false; cancelHold();
+      holdT = setTimeout(function(){ holdT = null; held = true; openLtPop(k); }, 450);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function(ev){ btn.addEventListener(ev, cancelHold); });
+    btn.addEventListener('click', function(e){
       e.stopPropagation();
+      if (held){ held = false; return; }                         // uzun basma: seçimlər artıq açılıb
+      closeLtPop();
+      const g = LT_GROUPS[k], it = g.items.find(function(x){ return x.id === LT_QUICK[k]; }) || g.items[0];
+      it.run(); refreshToolbarGroups();
+    });
+    btn.addEventListener('contextmenu', function(e){
+      e.preventDefault(); e.stopPropagation(); cancelHold();
+      if (held) return;                                          // toxunuşda uzun basma menyunu artıq açıb
       if (ltPopFor === k) closeLtPop(); else openLtPop(k);
     });
   });
@@ -13427,7 +13486,7 @@
           panelField('En (px)', '<input type="number" id="ctxGaW" min="20" value="' + Math.round(numAttr(rc, 'width')) + '">') +
           panelField('Hündürlük (px)', '<input type="number" id="ctxGaH" min="20" value="' + Math.round(numAttr(rc, 'height')) + '">') +
         '</div>' +
-        '<div class="selection-note" style="margin:10px 0 4px;">2D rəng yuxarıdakı dairədədir. 3D rəngi ayrıdır (dəyişməsəniz 2D rəngi izləyir).</div>' +
+        '<div class="selection-note pro-only" style="margin:10px 0 4px;">2D rəng yuxarıdakı dairədədir. 3D rəngi ayrıdır (dəyişməsəniz 2D rəngi izləyir).</div>' +
         '<div class="row2">' +
           panelField('3D rəng', '<input type="color" id="ctxGa3dColor" value="' + c3d + '">') +
           panelField('Yazı ölçüsü (px)', '<input type="number" id="ctxGaFs" min="4" max="600" step="1" value="' + fs0 + '" title="2D-də GA üzərindəki yazının hündürlüyü">') +
@@ -13635,14 +13694,14 @@
     const h3 = parseFloat(shapeEl.getAttribute('data-3d-height')) || 0.5;
     const nPts = linePts(main).length;
     const isRail = shapeEl.getAttribute('data-rail') === '1';
-    showSelectionHero(isRail ? 'HANDRAIL SEÇİLİB' : 'XƏTT SEÇİLİB', nPts + ' nöqtə · uzunluq ' + Math.round(lineLength(main)) + ' px · qalınlıq ' + width + ' px', false);
+    showSelectionHero(isRail && isProUI() ? 'HANDRAIL SEÇİLİB' : 'XƏTT SEÇİLİB', nPts + ' nöqtə · uzunluq ' + Math.round(lineLength(main)) + ' px · qalınlıq ' + width + ' px', false);
     setupCategorySwatch(stroke, '2D rəng', function(e){ if (main) main.setAttribute('stroke', e.target.value); }, function(){ pushHistory(); });
     els.selectionPanelBody.innerHTML =
       '<div class="rowlayout-card">' +
-        '<div class="selection-note" style="margin-top:0;">Nöqtələri tutacaqlardan sürüşdürün (Shift = 45° addım). Seqmentin ortasındakı boş tutacaq yeni nöqtə əlavə edir; nöqtəyə <b>Alt+klik</b> onu silir. 3D-də hər seqment qalınlığı ilə eyni ölçüdə yaranır.</div>' +
+        '<div class="selection-note" style="margin-top:0;">Nöqtələri tutacaqlardan sürüşdürün (Shift = 45° addım). Seqmentin ortasındakı boş tutacaq yeni nöqtə əlavə edir; nöqtəyə <b>Alt+klik</b> onu silir.<span class="pro-only"> 3D-də hər seqment qalınlığı ilə eyni ölçüdə yaranır.</span></div>' +
         panelField('Qalınlıq (px)', '<div style="display:flex;gap:8px;align-items:center;"><input type="range" id="ctxLineWRange" min="1" max="60" step="1" value="' + Math.min(60, width) + '" style="flex:1;margin:0;"><input type="number" id="ctxLineW" min="1" max="200" step="1" value="' + width + '" style="width:70px;margin:0;"></div>') +
         (isRail
-          ? ('<div class="selection-note" style="margin:10px 0 4px;"><b>Handrail</b> · 2D-də xətt kimi görünür (yalnız qalınlıq 2D parametridir), 3D-də dəmir məhəccər.</div>' +
+          ? ('<div class="selection-note pro-only" style="margin:10px 0 4px;"><b>Handrail</b> · 2D-də xətt kimi görünür (yalnız qalınlıq 2D parametridir), 3D-də dəmir məhəccər.</div>' +
              '<div class="row2">' +
                panelField('Hündürlük (m)', '<input type="number" id="ctxRailH3" min="0.3" max="5" step="0.05" value="' + (parseFloat(shapeEl.getAttribute('data-rail-height')) || 1.1) + '">') +
                panelField('Yerdən qalxma (m)', '<input type="number" id="ctxRailY" min="0" max="40" step="0.05" value="' + (parseFloat(shapeEl.getAttribute('data-rail-y')) || 0) + '">') +
@@ -14031,7 +14090,7 @@
     setupCategorySwatch(fill, '2D rəng', function(e){ if (main) main.setAttribute('fill', e.target.value); }, function(){ pushHistory(); });
     els.selectionPanelBody.innerHTML =
       '<div class="rowlayout-card">' +
-        '<div class="selection-note" style="margin-top:0;">2D rəng yuxarıdakı dairədədir. 3D üçün rəng və hündürlük ayrıdır.</div>' +
+        '<div class="selection-note" style="margin-top:0;">2D rəng yuxarıdakı dairədədir.<span class="pro-only"> 3D üçün rəng və hündürlük ayrıdır.</span></div>' +
         (type === 'poly' ? ('<div class="selection-note" style="margin:0 0 8px;">Nöqtələri tutacaqlardan sürüşdürün. Konturun ortasındakı boş tutacaq yeni nöqtə əlavə edir. Nöqtəyə klik edib <b>Delete</b> (və ya sağ klik / Alt+klik) ilə silin; ən azı 3 nöqtə qalmalıdır.</div>' +
             '<button type="button" id="btnLinePtDel" style="margin:0 0 8px;padding:6px 10px;font-size:12px;background:#3a2326;color:#fca5a5;border:1px solid #7f1d1d;" disabled>🗑 Seçilmiş nöqtəni sil</button>')
           : type === 'circle'
@@ -14055,7 +14114,7 @@
         (type === 'rect' ? ('<label class="checkbox-label" style="margin:10px 0 0;" title="Bu düzbucaqlı mərtəbə platformasıdır: üstündəki masalar, GA və seçilmiş sektorlar qalınlığı qədər avtomatik yuxarı qalxır"><input type="checkbox" id="ctxShapeDeck"' + (shapeEl.getAttribute('data-deck') === '1' ? ' checked' : '') + '> 🧱 Mərtəbə platforması (üstündəkilər qalxır)</label>' +
           '<div class="row2" id="ctxShapeDeckRow"' + (shapeEl.getAttribute('data-deck') === '1' ? '' : ' style="display:none"') + '>' + panelField('Mərtəbə №', '<input type="number" id="ctxShapeLevel" min="1" max="20" step="1" value="' + (parseInt(shapeEl.getAttribute('data-level'), 10) || 1) + '" title="Bu platformanın mərtəbə nömrəsi. Masa / sektor üçün \'Mərtəbə N\' seçəndə bu platformanın hündürlüyünə qalxırlar">') + '</div>') : '') +
         (function(){
-          return '<div class="field" style="margin:12px 0 0;"><label title="Shape-in üstünə yazı: eyni mətn 2D-də və 3D-də (3D-də üst səthdə) çıxır. Sətir üçün Enter.">Yazı (2D + 3D)</label>' +
+          return '<div class="field" style="margin:12px 0 0;"><label title="Shape-in üstünə yazı: eyni mətn 2D-də və 3D-də (3D-də üst səthdə) çıxır. Sətir üçün Enter.">Yazı<span class="pro-only"> (2D + 3D)</span></label>' +
             '<textarea id="ctxShapeText" rows="2" style="width:100%;resize:vertical;" placeholder="Yazılacaq mətn">' + escapeHtml(shapeEl.getAttribute('data-text') || '') + '</textarea>' +
             '<div class="row2">' + panelField('Ölçü (px)', '<input type="number" id="ctxShapeTextSize" min="6" max="600" step="1" value="' + (parseFloat(shapeEl.getAttribute('data-text-size')) || 24) + '">') +
             panelField('2D rəng', '<input type="color" id="ctxShapeTextC2" value="' + (shapeEl.getAttribute('data-text-color') || '#1f2937') + '">') + '</div>' +
@@ -14063,7 +14122,7 @@
         })() +
         (function(){
           const hasW = shapeEl.getAttribute('data-wall') === '1';
-          return '<div class="field" style="margin:12px 0 0;"><label title="Shape-in perimetri boyunca 3D divar yaradır (düzbucaqlıda 4 divar, dairədə dairəvi divar). Hündürlük shape-in oturduğu səthdən hesablanır.">Divar</label>' +
+          return '<div class="field pro-only" style="margin:12px 0 0;"><label title="Shape-in perimetri boyunca 3D divar yaradır (düzbucaqlıda 4 divar, dairədə dairəvi divar). Hündürlük shape-in oturduğu səthdən hesablanır.">Divar</label>' +
             (hasW
               ? ('<div class="row2">' + panelField('Hündürlük (m)', '<input type="number" id="ctxWallH" min="0.1" max="60" step="0.1" value="' + (parseFloat(shapeEl.getAttribute('data-wall-h')) || 2) + '">') + panelField('Qalınlıq (m)', '<input type="number" id="ctxWallT" min="0.03" max="5" step="0.01" value="' + (parseFloat(shapeEl.getAttribute('data-wall-t')) || 0.15) + '">') + '</div>' +
                  '<div class="row2">' + panelField('Divar rəngi', '<input type="color" id="ctxWallColor" value="' + (shapeEl.getAttribute('data-wall-color') || c3) + '">') + '<div class="field" style="display:flex;align-items:flex-end;"><button type="button" id="ctxWallDel" style="margin:0;padding:6px 10px;font-size:12px;">✕ Divarı sil</button></div></div>' +
@@ -14077,7 +14136,7 @@
         (function(){
           if (shapeEl.getAttribute('data-wall') !== '1') return '';
           const on = shapeEl.getAttribute('data-wall-col') === '1', g = function(a, d){ const v = parseFloat(shapeEl.getAttribute(a)); return isNaN(v) ? d : v; };
-          let h = '<div class="field" style="margin:12px 0 0;"><label title="Divara birləşik kolonlar (pilastr): divarın boyunca, divarın tam hündürlüyündə. Çıxıntı, en, aralıq və say təyin olunur.">Divar kolonları</label>' +
+          let h = '<div class="field pro-only" style="margin:12px 0 0;"><label title="Divara birləşik kolonlar (pilastr): divarın boyunca, divarın tam hündürlüyündə. Çıxıntı, en, aralıq və say təyin olunur.">Divar kolonları</label>' +
             '<label class="checkbox-label" style="margin:2px 0 6px;"><input type="checkbox" id="ctxColOn"' + (on ? ' checked' : '') + '> Birləşik kolonlar yarat</label>';
           if (on){
             h += '<div class="row2">' + panelField('Çıxıntı (m)', '<input type="number" id="ctxColP" min="0.05" max="3" step="0.05" value="' + g('data-wall-col-p', 0.3) + '" title="Kolonun divardan nə qədər çıxdığı">') +
@@ -14091,7 +14150,7 @@
         (function(){
           const rt = shapeEl.getAttribute('data-roof'), isC = type === 'circle';
           const wH = parseFloat(shapeEl.getAttribute('data-wall-h')) || 0;
-          let h = '<div class="field" style="margin:12px 0 0;"><label title="Shape-in üstündə dam konstruksiyası (frame): düz və ya ortadan maili (ikitərəfli). Az poliqonlu çərçivə + örtük. Kamera dam tərəfindən (yuxarıdan) baxanda dam gizlənir, divar kimi.">Dam</label>';
+          let h = '<div class="field pro-only" style="margin:12px 0 0;"><label title="Shape-in üstündə dam konstruksiyası (frame): düz və ya ortadan maili (ikitərəfli). Az poliqonlu çərçivə + örtük. Kamera dam tərəfindən (yuxarıdan) baxanda dam gizlənir, divar kimi.">Dam</label>';
           if (!rt){
             h += '<div class="row2">' + panelField('Dam növü', '<select id="ctxRoofType"><option value="flat">Düz</option>' + (isC ? '' : '<option value="gable">Ortadan maili (ikitərəfli)</option>') + '</select>') +
               '<div class="field" style="display:flex;align-items:flex-end;"><button type="button" id="ctxRoofAdd" style="margin:0;background:#274a7a;color:#cfe0ff;border:1px solid #2f6fd6;padding:6px 10px;font-size:12px;">🏠 Dam əlavə et</button></div></div>';
@@ -15041,7 +15100,7 @@
   function pvRenderTray(){
     const box = pvEl('pv-tray');
     if (!PV.mine.length){
-      box.innerHTML = '<div class="pv-empty">Hələ yer seçilməyib. Xəritədə və ya 3D-də yerə klikləyin.</div>';
+      box.innerHTML = '<div class="pv-empty">Hələ yer seçilməyib. Xəritədə<span class="pro-only"> və ya 3D-də</span> yerə klikləyin.</div>';
     } else {
       box.innerHTML = PV.mine.map(function(sid){
         const seat = PV.model.byId[sid], cat = PV.model.cats[seat.cat];
@@ -15156,7 +15215,8 @@
     pvEl('pv-zoombar').style.display = view === 'map' ? 'flex' : 'none';
     pvUpdateChip();
     if (view === '3d'){
-      if (!window.Venue3D || !v3) return;
+      if (!window.Venue3D || !v3 || !ensure3D()) return;
+      v3Dirty = true;                                                // Preview öz vəziyyəti ilə qurur; redaktorun 3D-si sonra yenidən qurulacaq
       if (!PV.origParent){
         PV.origParent = v3.parentNode; PV.origNext = v3.nextSibling; PV.origViewHidden = v3.classList.contains('hidden');
       }
@@ -15998,7 +16058,7 @@
     markMapClean();
     updateTitle();
     renderMapsList();
-    if (window.Venue3D) setTimeout(function(){ Venue3D.fit(); }, 400);
+    if (window.Venue3D){ if (view3dOn && v3Ready) setTimeout(function(){ Venue3D.fit(); }, 400); else v3NeedFit = true; }
   }
 
   async function saveCurrentMap(){
@@ -16247,7 +16307,7 @@
   (function(){
     const src = new URLSearchParams(location.search).get('view3d');
     if (!src) return;
-    document.body.classList.add('v3-only');
+    document.body.classList.add('v3-only'); document.body.classList.remove('ui-simple');
     let res0 = null;
     fetch(src, { cache: 'no-store' }).then(function(res){
       if (!res.ok) throw new Error('fayl tapılmadı (' + res.status + ')');
@@ -16276,7 +16336,7 @@
         }).catch(function(){});
       }, 3000);
     }).catch(function(err){
-      document.body.classList.remove('v3-only');
+      document.body.classList.remove('v3-only'); document.body.classList.add('ui-simple');
       window.alert('3D xəritə açılmadı: ' + err.message);
     });
   })();
@@ -16285,7 +16345,7 @@
   (function(){
     const src = new URLSearchParams(location.search).get('preview');
     if (!src) return;
-    document.body.classList.add('pv-only');
+    document.body.classList.add('pv-only'); document.body.classList.remove('ui-simple');
     fetch(src, { cache: 'no-store' }).then(function(res){
       if (!res.ok) throw new Error('fayl tapılmadı (' + res.status + ')');
       return res.json();
@@ -16295,7 +16355,7 @@
       loadSnapshotIntoEditor(snap, null, data.name || '');
       setTimeout(openPreview, 500);
     }).catch(function(err){
-      document.body.classList.remove('pv-only');
+      document.body.classList.remove('pv-only'); document.body.classList.add('ui-simple');
       window.alert('Preview xəritəsi açılmadı: ' + err.message);
     });
   })();
@@ -17308,13 +17368,31 @@
     });
   })();
 
-  let view3dOn = true;
+  // 3D yalnız lazım olanda: açılışda WebGL / effektlər / oturacaq modeli yüklənmir (2D tam ekran, yüngül).
+  // 3D bağlı olanda 2D-nin ehtiyacı olan ölçülər (miqyas, sektor layout-u, platformanın 2D əksi) "lite" rejimdə hesablanır — mesh qurulmur.
+  // 3D ilk dəfə açılanda mühərrik işə düşür; sonrakı açılışlarda yalnız dəyişiklik olubsa yenidən qurulur.
+  let view3dOn = false;                                   // açılışda yalnız 2D (tam ekran); 3D düyməsi ilə açılır
+  let v3Ready = false, v3Dirty = true, v3NeedFit = false;
   let timer3D = null;
+  function ensure3D(){
+    if (v3Ready || !window.Venue3D) return v3Ready;
+    v3Ready = true;
+    Venue3D.init(els.view3d);
+    if (mapLights) applyMapLights({ lights: mapLights });           // xəritə faylındakı işıq: mühərrik indi hazırdır
+    return true;
+  }
+  function build3DFull(){
+    if (!ensure3D()) return;
+    try { if (window.Venue3DAssets) Venue3DAssets.setAssets(assets3D); } catch (err){ console.error('Asset xətası:', err); }
+    try { Venue3D.update(collect3DData()); v3Dirty = false; } catch (err){ console.error('3D yeniləmə xətası:', err); }
+    if (v3NeedFit && view3dOn){ v3NeedFit = false; setTimeout(function(){ Venue3D.fit(); }, 300); }
+  }
   function run3D(){
     timer3D = null;
-    if (!view3dOn || !window.Venue3D) return;
-    try { if (window.Venue3DAssets) Venue3DAssets.setAssets(assets3D); } catch (err){ console.error('Asset xətası:', err); }
-    try { Venue3D.update(collect3DData()); } catch (err){ console.error('3D yeniləmə xətası:', err); }
+    if (!window.Venue3D) return;
+    if (view3dOn){ build3DFull(); return; }
+    v3Dirty = true;                                                 // 3D səhnəsi köhnəlib: açılanda yenidən qurulacaq
+    try { Venue3D.update(collect3DData(), true); } catch (err){ console.error('2D ölçü hesabı xətası:', err); }
   }
 
   // ---- Asset kitabxanası (toolbar) ----
@@ -17363,9 +17441,9 @@
   els.btnFloors.addEventListener('click', function(){ toggleLibFlyout(false); });
   mapsEls.btn.addEventListener('click', function(){ toggleLibFlyout(false); });
   function schedule3D(){
-    if (!view3dOn) return;
+    if (!view3dOn && !isProUI()){ v3Dirty = true; return; }   // Simple: 3D-nin heç bir hesabı lazım deyil (Pro-ya keçəndə hesablanır)
     if (timer3D) clearTimeout(timer3D);
-    timer3D = setTimeout(run3D, 120);
+    timer3D = setTimeout(run3D, view3dOn ? 120 : 250);
   }
 
   function renderInfo3D(info){
@@ -17387,17 +17465,76 @@
     view3dOn = on;
     els.btn3d.classList.toggle('active', on);
     els.view3d.classList.toggle('hidden', !on);
-    if (on){
+    if (on && ensure3D()){
       Venue3D.resize();
-      schedule3D();
+      if (v3Dirty || timer3D) schedule3D();
     }
     if (currentSvg) fitToView();
   }
 
   els.btn3d.addEventListener('click', function(){ set3DVisible(!view3dOn); });
+
+  /* ================= Simple / Pro interfeys rejimi =================
+     Simple — standart, hər açılışda (seçim yadda saxlanmır): yalnız 2D xəritə çəkmək üçün lazım olanlar.
+     3D ilə bağlı hər şey (3D görünüş, Host, 3D export, platforma, fokus, picker, asset-lər, Subtract/Handrail,
+     3D parametr sahələri) CSS ilə gizlənir: body.ui-simple + .pro-only. Data toxunulmur. */
+  function isProUI(){ return !document.body.classList.contains('ui-simple'); }
+  // dinamik panellərdə 3D sahələri: id -> ən yaxın .field (və ya label) .pro-only alır; yalnız 3D sahəli .row2 da gizlənir
+  const PRO_FIELD_IDS = ['tableDefColor3d', 'shape3dColor', 'shape3dHeight',
+    'ctxPlatStepH', 'ctxPlatStepD', 'ctxPlatBase', 'ctxPlat3dColor',
+    'ctxTablesScale', 'ctxTablesHeight', 'ctxTableLift', 'ctxTable3dColor', 'ctxTable3dScale', 'ctxTable3dHeight', 'ctxLevel',
+    'ctxGa3dColor', 'ctxGaThick', 'ctxGaLift', 'ctxGaCrowd', 'ctxGaCrowdN', 'ctxGaCrowdSize',
+    'ctxRailH3', 'ctxRailY', 'ctxRailNH', 'ctxRailNV', 'ctxShape3dColor', 'ctxShape3dHeight',
+    'ctxShapeFloorTex', 'ctxShapeFloorTexScale', 'ctxShapeLevel', 'ctxShapeTextC3'];
+  const PRO_LABEL_IDS = ['ctxMakeRail', 'ctxShapeDeck', 'ctxShapeCut'];
+  const PRO_SELF_IDS = ['shapeRailFields', 'tableDef3dReset'];
+  function tagProFields(){
+    PRO_FIELD_IDS.forEach(function(id){ const e = document.getElementById(id), f = e && e.closest('.field'); if (f) f.classList.add('pro-only'); });
+    PRO_LABEL_IDS.forEach(function(id){ const e = document.getElementById(id), f = e && e.closest('label'); if (f) f.classList.add('pro-only'); });
+    PRO_SELF_IDS.forEach(function(id){ const e = document.getElementById(id); if (e) e.classList.add('pro-only'); });
+    document.querySelectorAll('#sidebar .row2:not(.pro-only)').forEach(function(r){
+      const k = r.children;
+      if (k.length && Array.prototype.every.call(k, function(c){ return c.classList.contains('pro-only'); })) r.classList.add('pro-only');
+    });
+  }
+  tagProFields();
+  (function(){
+    const sb = document.getElementById('sidebar'); if (!sb || !window.MutationObserver) return;
+    new MutationObserver(tagProFields).observe(sb, { childList: true, subtree: true });
+  })();
+  function setUiMode(pro){
+    pro = !!pro;
+    document.body.classList.toggle('ui-simple', !pro);
+    [['ui-mode-simple', !pro], ['ui-mode-pro', pro]].forEach(function(p){
+      const b = document.getElementById(p[0]); if (!b) return;
+      b.classList.toggle('on', p[1]); b.setAttribute('aria-checked', p[1] ? 'true' : 'false');
+    });
+    if (!pro){
+      // açıq qalmış 3D alətlərini bağla
+      if (view3dOn) set3DVisible(false);
+      try { if (pickerMode) setPickerMode(false); } catch (err){}
+      try { if (platTool) stopPlatTool(true); } catch (err){}
+      try { if (focalMode) stopFocalMode(); } catch (err){}
+      try { if (shapeMode && (shapeCut || shapeRail)) stopShapeMode(); } catch (err){}
+      try { if (cplat) cplatClose(); } catch (err){}
+      try { toggleLibFlyout(false); } catch (err){}
+    } else if (window.Venue3D){
+      schedule3D();                                   // 2D-dəki 3D köməkçiləri (platforma əksi və s.) yenilənsin
+    }
+    try { closeLtPop(); refreshToolbarGroups(); } catch (err){}
+    try { updateParamsPanel(); } catch (err){}           // seçilmiş obyektin paneli yeni rejimə görə yenidən qurulsun
+  }
+  document.getElementById('ui-mode-simple').addEventListener('click', function(){ if (isProUI()) setUiMode(false); });
+  document.getElementById('ui-mode-pro').addEventListener('click', function(){ if (!isProUI()) setUiMode(true); });
   els.btn3dFit.addEventListener('click', function(){ Venue3D.fit(); });
+  // ZIP export 3D səhnədən götürülür: 3D bağlıdırsa və ya köhnəlibsə, export panelindən əvvəl səhnə (gizli halda da) təzə qurulur
+  document.addEventListener('click', function(e){
+    const b = e.target && e.target.closest && e.target.closest('#btn-3d-zip, #btn-export-3d-zip, #btn-export-3d-zip-top');
+    if (!b || !window.Venue3D) return;
+    if (!v3Ready || v3Dirty || timer3D){ if (timer3D){ clearTimeout(timer3D); timer3D = null; } build3DFull(); }
+  }, true);
   if (window.Venue3D){
-    Venue3D.init(els.view3d);
+    // Venue3D.init → ensure3D(): 3D ilk dəfə lazım olanda (3D düyməsi, Preview 3D, ZIP export, ?view3d= linki)
     Venue3D.setOnInfo(renderInfo3D);
     if (window.Venue3DMove){
       // 3D-də seçilən element 2D-də də seçilir; gizmo ilə köçürmə 2D-yə (translate) yazılır
@@ -17671,7 +17808,8 @@
   function hdr(t){ var d = document.createElement('div'); d.className = 'tb-h'; d.textContent = t; return d; }
   function buildToolbar(){
     var host = $('#btn-host'); if (!host || $('#tb-dd-save')) return;
-    mkDD('⭐ Yadda saxla', 'tb-dd-save', [hdr('SEÇİM YUVALARI'), $('#selslots'), hdr('KAMERA YUVALARI'), $('#camslots')], host);
+    var camH = hdr('KAMERA YUVALARI'); camH.classList.add('pro-only');
+    mkDD('⭐ Yadda saxla', 'tb-dd-save', [hdr('SEÇİM YUVALARI'), $('#selslots'), camH, $('#camslots')], host);
     mkDD('👁 Görünüş', 'tb-dd-view', [hdr('2D GÖRÜNÜŞ'), $('#btn-plat2d'), $('#btn-hide-sel'), $('#btn-hide-bool')], host);
   }
   /* statik panellər: .floors-eyebrow başlıqlarına görə yığılan bölmələr */

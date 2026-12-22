@@ -8,11 +8,12 @@ Quraşdırma lazım deyil. Linki Chrome və ya Edge-də açın.
 
 ## İstifadə
 
-- **Yeni xəritə:** açılış pəncərəsində "Yeni venue" seçin, ya da sektorları sol paneldəki alətlərlə çəkin.
+- **Simple / Pro:** başlığın yanındakı keçid. **Simple** (hər açılışda standart) yalnız 2D xəritə çəkmək üçün lazım olan alətləri göstərir. **Pro** 3D görünüşü, 3D parametrləri, platforma və fokus alətlərini, "3D Export" və "Host" düymələrini açır. Rejim dəyişəndə xəritənin datası dəyişmir.
+- **Yeni xəritə:** açılış pəncərəsində "Yeni boş xəritə" seçin, ya da sektorları sol paneldəki alətlərlə çəkin.
 - **Yadda saxlamaq:** "Yadda saxla" → "Fayla ixrac". Xəritə `.seatmap.json` faylı kimi kompüterinizə yüklənir.
 - **Açmaq:** "Yadda saxla" → "Fayldan aç" ilə əvvəl saxladığınız `.seatmap.json` faylını seçin.
-- **3D:** sağdakı panel 2D-də etdiyiniz dəyişiklikləri avtomatik 3D-də göstərir.
-- **POS ixracı:** "3D Export" düyməsi `scene.gltf`, `coordinates.gltf` və `seat.fbx` olan ZIP faylı yaradır.
+- **3D (Pro):** yuxarıdakı "3D" düyməsi 3D görünüşü açır və bağlayır. 2D-də etdiyiniz dəyişikliklər orada avtomatik görünür. 3D bağlı olanda heç bir 3D hesablaması aparılmır.
+- **POS ixracı (Pro):** "3D Export" düyməsi `scene.gltf`, `coordinates.gltf` və `seat.fbx` olan ZIP faylı yaradır.
 
 Xəritələr serverə yox, yalnız sizin kompüterinizə saxlanılır. Hər istifadəçi öz fayllarını özü saxlayır.
 
