@@ -1291,6 +1291,32 @@
   .btn-grid{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:0 0 10px; }
   .btn-grid > button{ margin:0 !important; padding:8px 6px; font-size:11.5px; font-weight:600; line-height:1.25; }
   .btn-grid > button.hidden{ display:none; }
+  /* düzülüş: yuxarı panel = fayl | görünüş | paylaş */
+  #toolbar h1{ flex:0 1 auto; max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #toolbar .tb-brand{ flex:0 0 auto; }
+  #toolbar .tb-sp{ flex:1 1 0; }
+  body.ui-simple #toolbar .tb-dd-wrap:has(> #tb-dd-share){ display:none; }
+  #toolbar{ gap:6px; }
+  #btn-quick-save{ position:relative; }
+  #qs-dot{ position:absolute; top:1px; right:3px; margin:0 !important; font-size:9px; }
+  #toolbar .lt-btn, #toolbar .tb-dd{ gap:5px; padding:0 8px !important; white-space:nowrap; }
+  #toolbar .tb-dd-wrap.right{ margin-left:auto; }
+  #toolbar .lt-btn.active{ background:#2f2f33; border-color:var(--accent); color:#fff; }
+  .tb-fly{ position:relative; display:inline-flex; }
+  #toolbar #maps-flyout{ top:calc(100% + 8px); left:0; z-index:600; max-height:calc(100vh - 90px); }
+  .tb-dd-wrap.right > .tb-menu{ left:auto; right:0; }
+  /* 2D / 3D panelləri: təkrar düymələr gizli (funksiya menyudadır), açılan menyular */
+  #btn-plat2d-v, #view3d-bar > #btn-3d-zip{ display:none !important; }
+  #view2d-bar button, #view3d-bar button{ white-space:nowrap; }
+  #view3d-bar:has(.tb-dd-wrap.open){ z-index:12; }
+  #view3d-bar .tb-dd{ height:auto; line-height:inherit; font-weight:inherit; }
+  #view3d-bar .tb-menu{ min-width:180px; }
+  #sidebar .slider-row input.slider-value{ padding:7px 4px; text-align:center; }
+  #view3d-dist{ top:auto !important; bottom:10px !important; }
+  #view3d-info{ max-width:min(320px, calc(100% - 236px)); }
+  body.v3-only #view3d-bar .tb-dd-wrap, body.v3-only #view3d-bar .tb-menu{ display:contents; }
+  body.v3-only #view3d-bar .tb-menu > button{ width:46px !important; height:46px !important; padding:0 !important; }
+  #view2d-bar, #view3d-bar{ flex-wrap:wrap; max-width:calc(100% - 20px); }
 </style>
 </head>
 <body class="ui-simple">
@@ -17791,26 +17817,92 @@
 (function(){
   'use strict';
   var $ = function(s, r){ return (r || document).querySelector(s); };
+  var byId = function(id){ return document.getElementById(id); };
   function closeAll(){ document.querySelectorAll('.tb-dd-wrap.open').forEach(function(w){ w.classList.remove('open'); }); }
-  document.addEventListener('click', closeAll);
+  // menyunun içinə klik onu bağlamır; hadisə yuxarı qalxır (export paneli document-də dinləyir)
+  document.addEventListener('click', function(e){ if (!(e.target.closest && e.target.closest('.tb-dd, .tb-menu:not(.once)'))) closeAll(); }, true);
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeAll(); });
-  function mkDD(label, id, nodes, anchor){
-    var tb = $('#toolbar'); if (!tb) return;
+  function mkDD(label, id, nodes, title){
     var wrap = document.createElement('div'); wrap.className = 'tb-dd-wrap';
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'lt-btn tb-dd'; b.id = id; b.innerHTML = label + '<span class="tb-caret">▾</span>';
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'lt-btn tb-dd'; b.id = id; b.title = title || ''; b.innerHTML = label + '<span class="tb-caret">▾</span>';
     var menu = document.createElement('div'); menu.className = 'tb-menu';
     nodes.filter(Boolean).forEach(function(n){ menu.appendChild(n); });
     wrap.appendChild(b); wrap.appendChild(menu);
     b.addEventListener('click', function(e){ e.stopPropagation(); var open = !wrap.classList.contains('open'); closeAll(); if (open) wrap.classList.add('open'); });
-    menu.addEventListener('click', function(e){ e.stopPropagation(); });
-    tb.insertBefore(wrap, anchor || null);
+    return wrap;
   }
   function hdr(t){ var d = document.createElement('div'); d.className = 'tb-h'; d.textContent = t; return d; }
+  function spacer(){ var d = document.createElement('span'); d.className = 'tb-sp'; return d; }
+  function addLabel(b, t){ var sp = document.createElement('span'); sp.textContent = t; b.appendChild(sp); return b; }
   function buildToolbar(){
-    var host = $('#btn-host'); if (!host || $('#tb-dd-save')) return;
+    var tb = $('#toolbar'); if (!tb || $('#tb-dd-save')) return;
+    var maps = document.createElement('div'); maps.className = 'tb-fly';
+    maps.appendChild(addLabel(byId('btn-save'), 'Xəritələr')); maps.appendChild(byId('maps-flyout'));
+    var share = mkDD('⇪ Paylaş', 'tb-dd-share', [byId('btn-host'), byId('btn-export-3d-zip-top')], 'Şəbəkədə aç (Host) və 3D ZIP export');
+    share.classList.add('right'); $('.tb-menu', share).classList.add('once');
     var camH = hdr('KAMERA YUVALARI'); camH.classList.add('pro-only');
-    mkDD('⭐ Yadda saxla', 'tb-dd-save', [hdr('SEÇİM YUVALARI'), $('#selslots'), camH, $('#camslots')], host);
-    mkDD('👁 Görünüş', 'tb-dd-view', [hdr('2D GÖRÜNÜŞ'), $('#btn-plat2d'), $('#btn-hide-sel'), $('#btn-hide-bool')], host);
+    [
+      $('.tb-brand', tb) || $('h1', tb), byId('btn-quick-save'), maps, addLabel(byId('btn-import'), 'İdxal'), spacer(),
+      mkDD('⭐ Yuvalar', 'tb-dd-save', [hdr('SEÇİM YUVALARI'), byId('selslots'), camH, byId('camslots')], 'Seçim və 3D kamera yuvaları'),
+      mkDD('👁 Görünüş', 'tb-dd-view', [hdr('2D GÖRÜNÜŞ'), byId('btn-plat2d'), byId('btn-hide-sel'), byId('btn-hide-bool')], '2D xəritədə nə görünsün'),
+      byId('btn-3d'), byId('zoom-controls'), spacer(), share, byId('btn-preview')
+    ].forEach(function(n){ if (n) tb.appendChild(n); });
+  }
+  /* sol panel: tarixçə | seçim | çəkmə | köməkçi | kitabxana */
+  function buildLeft(){
+    var lt = $('#left-toolbar'); if (!lt) return;
+    lt.querySelectorAll(':scope > .lt-divider').forEach(function(d){ d.remove(); });
+    var frag = document.createDocumentFragment();
+    [['btn-undo', 'btn-redo'], ['btn-select', 'btn-picker'], ['btn-grp-rows', 'btn-grp-tables', 'btn-grp-shapes', 'btn-plat'],
+     ['btn-symmetry', 'btn-guides', 'btn-focal'], ['btn-library', 'btn-ref']].forEach(function(g, i){
+      if (i){ var d = document.createElement('div'); d.className = 'lt-divider'; frag.appendChild(d); }
+      g.forEach(function(id){ var b = byId(id); if (b) frag.appendChild(b); });
+    });
+    lt.insertBefore(frag, lt.firstChild);
+  }
+  function buildViewBars(){
+    var b2 = $('#view2d-bar');
+    if (b2) ['btn-2d-fit', 'btn-artboard-fit', 'btn-edit-seats', 'btn-ol-2d'].forEach(function(id){ var b = byId(id); if (b) b2.appendChild(b); });
+    var b3 = $('#view3d-bar'); if (!b3 || $('#tb-dd-cam')) return;
+    var cam = mkDD('👁 Baxış', 'tb-dd-cam', [], 'Seçilmiş oturacağa uçuş və göz görünüşü'), scn = mkDD('🎬 Səhnə', 'tb-dd-scene', [], 'Grid, işıq və material');
+    $('.tb-menu', cam).classList.add('once'); $('.tb-menu', scn).classList.add('once');
+    var after = byId('btn-ol-3d'); after.after(cam, scn);
+    // 3D düymələri mühərrik işə düşəndə yaranır (bəlkə sonradan) — yarandıqca menyulara yığılır
+    var place = function(){
+      [['fly', cam], ['eye', cam], ['grid', scn], ['light', scn], ['mat', scn]].forEach(function(x){
+        var b = $(':scope > button[data-k="' + x[0] + '"]', b3); if (b) $('.tb-menu', x[1]).appendChild(b);
+      });
+      [cam, scn].forEach(function(w){ w.style.display = $('.tb-menu', w).children.length ? '' : 'none'; });
+    };
+    place(); new MutationObserver(place).observe(b3, { childList: true });
+  }
+  /* sağ panel ("Parametrlər"): sahələr mövzu üzrə yığılan bölmələrdə; açıq / bağlı vəziyyət yadda qalır */
+  function buildParams(){
+    var gp = $('#params-generate-panel'); if (!gp || gp.getAttribute('data-acc') === '1') return;
+    gp.setAttribute('data-acc', '1');
+    var KEY = 'paramsAcc', st = {}; try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (err){}
+    var block = function(id){ var n = byId(id); while (n && n.parentNode !== gp) n = n.parentNode; return n; };
+    var note = byId('sectorCurve') && block('sectorCurve').nextElementSibling;
+    if (note && !note.classList.contains('selection-note')) note = null;
+    var anchor = block('sectorName'); if (!anchor) return;
+    var mark = document.createComment('params'); gp.insertBefore(mark, anchor);
+    [
+      ['sector', 'Sektor', true, ['sectorName', 'rowCount']],
+      ['num', 'Nömrələmə', false, ['rowLabelPrefix', 'startRowNum', 'rowNumSide', 'rowlayout-section']],
+      ['color', 'Rənglər', false, ['seatColor', 'sectorBgColor', 'artboardColor']],
+      ['size', 'Ölçülər', true, ['rowSpacing', 'seatSpacing', 'sectorRotation', 'sectorCurve', note, 'staggerRows', 'alignPitch2d', 'emptyRowNo']],
+      ['bulk', 'Toplu əməliyyatlar', false, ['btn-selector-update', 'btn-numbers-update', 'btn-fill-grid', 'btn-fill-clear', 'btn-text-upright']]
+    ].forEach(function(d){
+      var key = d[0], sec = document.createElement('div'), h = document.createElement('div'), body = document.createElement('div');
+      sec.className = 'acc-sec' + ((key in st ? st[key] : d[2]) ? '' : ' closed'); h.className = 'acc-h'; h.textContent = d[1]; body.className = 'acc-b';
+      if (key === 'bulk') body.classList.add('btn-grid');
+      d[3].forEach(function(x){ var n = typeof x === 'string' ? block(x) : x; if (n) body.appendChild(n); });
+      sec.appendChild(h); sec.appendChild(body); gp.insertBefore(sec, mark);
+      h.addEventListener('click', function(){ st[key] = !sec.classList.toggle('closed'); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (err){} });
+    });
+    mark.remove();
+    // bölmələrdən sonra ardıcıl qalan ayırıcı xətlər
+    gp.querySelectorAll(':scope > .divider').forEach(function(d){ var pv = d.previousElementSibling; if (pv && (pv.classList.contains('divider') || pv.classList.contains('acc-sec'))) d.remove(); });
   }
   /* statik panellər: .floors-eyebrow başlıqlarına görə yığılan bölmələr */
   function accordionize(panel, opts){
@@ -17845,13 +17937,8 @@
     e.preventDefault(); var f = l.parentNode; f.classList.toggle('closed'); accState[(l.textContent || '').trim()] = f.classList.contains('closed');
   }, true);
   function init(){
-    buildToolbar();
+    buildToolbar(); buildLeft(); buildViewBars(); buildParams();
     accordionize($('#params-3d-panel'), { openFirst: true });
-    var gp = $('#params-generate-panel');
-    if (gp && !$('.btn-grid', gp)){
-      var tools = ['btn-selector-update', 'btn-numbers-update', 'btn-fill-grid', 'btn-fill-clear', 'btn-text-upright'].map(function(i){ return document.getElementById(i); }).filter(Boolean);
-      if (tools.length){ var grid = document.createElement('div'); grid.className = 'btn-grid'; tools[0].parentNode.insertBefore(grid, tools[0]); tools.forEach(function(b){ grid.appendChild(b); }); }
-    }
     var body = $('#selection-panel-body');
     if (body && !body._accObs){ body._accObs = true; new MutationObserver(decorate).observe(body, { childList: true }); decorate(); }
   }
